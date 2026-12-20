@@ -98,7 +98,7 @@ button{font:inherit;cursor:pointer;border:0}
 <div class="ov on" id="menu">
   <h1>Gartenparadies</h1>
   <p>Gärten, Einkaufszentrum, Tierheim & Büro – ernten, verkaufen, Team führen</p>
-  <div id="play"><input id="pName" maxlength="16" placeholder="Dein Name" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:17px;font-weight:600;font-family:inherit;padding:12px 14px;border-radius:14px;border:2px solid #cfe3c2;margin-bottom:10px;text-align:center"><input id="pYear" type="number" inputmode="numeric" min="1900" max="2030" placeholder="Geburtsjahr (z. B. 1995)" autocomplete="off"><button class="btn" id="bPlay">Spielen</button><p id="verTag" style="text-align:center;color:#fff;opacity:.7;font-size:12px;margin:8px 0 0">Version 41 · Salon, Mode & Stoner-Gedanken</p></div>
+  <div id="play"><input id="pName" maxlength="16" placeholder="Dein Name" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:17px;font-weight:600;font-family:inherit;padding:12px 14px;border-radius:14px;border:2px solid #cfe3c2;margin-bottom:10px;text-align:center"><input id="pYear" type="number" inputmode="numeric" min="1900" max="2030" placeholder="Geburtsjahr (z. B. 1995)" autocomplete="off"><button class="btn" id="bPlay">Spielen</button><p id="verTag" style="text-align:center;color:#fff;opacity:.7;font-size:12px;margin:8px 0 0">Version 42 · Frisuren, Scheitel & Outfits</p></div>
   <h3>Deine Figur</h3>
   <div id="avRow"><div id="avs"><button class="av" data-a="m"><canvas width="144" height="144"></canvas><span>Mann</span></button><button class="av" data-a="f"><canvas width="144" height="144"></canvas><span>Frau</span></button></div></div>
   <h3>Gebiete – tippen zum Hinreisen</h3>
@@ -3815,6 +3815,15 @@ function recommendations(){const all=allUnlocks().filter(x=>x[3]&&x[3].c>0),budg
   box.querySelectorAll('[data-rec]').forEach(b=>b.onclick=()=>{const x=R.aff[+b.dataset.rec];if(!x)return;const A=x[3];askConfirm(x[1].replace('Freischalten: ',''),recReason(x[1])[1]+'. Jetzt freischalten? Wähle 💳 Karte oder 💵 Bar.',A.c,()=>{A.run();persist();setTimeout(()=>{if(offEl.classList.contains('on'))openPC('tasks')},300)})})}}
 {const st=document.createElement('style');st.textContent='.recBox{background:linear-gradient(135deg,#fff8dc,#fff1c2);border:2px solid #ffd23f;border-radius:16px;padding:8px 10px 4px;margin-bottom:12px}.lb2.rec{background:#fff;border-color:#ffd23f}.lb2.recNext{opacity:.85;background:#f6f1e3}';document.head.appendChild(st)}
 
+function hairBack(c,L,hx,hy,dir){const hs=L.hs||'kurz',hc=L.hair;
+  c.fillStyle=shade(hc,-0.12);
+  if(HB2(c,hs,hx,hy,dir,hc)){}else if(hs==='lang'){c.beginPath();c.ellipse(hx-dir*3.2,hy+4,6,11.5,dir*0.15,0,7);c.fill()}
+  else if(hs==='wellen'){c.beginPath();c.moveTo(hx-7,hy-2);for(let i=0;i<=6;i++){const yy=hy-2+i*2.6;c.lineTo(hx-7.5-dir*1.5+Math.sin(i*1.6)*1.4,yy)}for(let i=6;i>=0;i--){const yy=hy-2+i*2.6;c.lineTo(hx+6.5-dir*1.5+Math.sin(i*1.6+1)*1.4,yy)}c.closePath();c.fill()}
+  else if(hs==='bob'){c.beginPath();c.ellipse(hx-dir*0.5,hy+1.5,7.6,7.4,0,0,7);c.fill()}
+  else if(hs==='pferd'){c.beginPath();c.moveTo(hx-dir*5,hy-3);c.quadraticCurveTo(hx-dir*11,hy+2,hx-dir*8,hy+12);c.quadraticCurveTo(hx-dir*6,hy+4,hx-dir*3,hy-2);c.fill();ell(c,hx-dir*5.5,hy-3,1.6,1.6,'#d94a4a')}
+  else if(hs==='zopf'){for(let i=0;i<5;i++)ell(c,hx+dir*5.5,hy+2+i*3,2.1,1.8,shade(hc,-0.08*(i%2)));ell(c,hx+dir*5.5,hy+17,1.2,1.2,'#d94a4a')}
+  else if(hs==='afro'){c.fillStyle=shade(hc,-0.05);c.beginPath();c.arc(hx,hy-2.5,10.2,0,7);c.fill()}
+  }
 /* ================= Mode 2.0: Kleidung in Kategorien, Läden, Kleiderschrank, Frisuren ================= */
 const HAIRK=[['kurz','Kurz',0],['buzz','Raspelkurz',300],['locken','Kurze Locken',600],['undercut','Undercut',800],['afro','Afro',900],['seite','Seitenscheitel',500]];
 const HAIRL=[['lang','Lang & glatt',0],['wellen','Lange Wellen',900],['bob','Bob',600],['pferd','Pferdeschwanz',700],['dutt','Dutt',700],['zopf','Seitenzopf',800]];
@@ -3833,7 +3842,7 @@ function ensureLook2(){const L=save.look;if(!L)return;L.own=L.own||{};if(!L.bot)
 /* --- Zeichnen --- */
 drawSim=function(c,x,y,ph,mv,dir,L){if(!isFinite(x)||!isFinite(y))return;ensureLook2();
   const hs=L.hs||'kurz',f=LONGH.includes(hs),sw=mv?Math.sin(ph)*4.5:0,bob=mv?Math.abs(Math.cos(ph))*1.3:0,by=y-bob,sk=L.skin,sh=L.shirt,pt=L.pants,top=L.top||'tshirt',bot=(top==='kleid'||top==='nachthemd'||top==='bademantel'||top==='cocktail'||top==='pailletten')?'kleid':top==='badeanzug'?'swim':(L.bot||'hose'),shoe=L.shoe||'sneaker';
-  softShadow(c,x,y+1,13,5,0.42);
+  softShadow(c,x,y+1,13,5,0.42);hairBack(c,L,x+dir*0.6,by-56,dir);
   const legShape=(lx,off,col,y0,y1)=>{c.fillStyle=col;const t0=(y0-(by-28))/((y-3.5)-(by-28)),t1=(y1-(by-28))/((y-3.5)-(by-28));const w0=3.4-0.9*t0,w1=3.4-0.9*t1;c.beginPath();c.moveTo(x+lx-w0+off*t0,y0);c.lineTo(x+lx+w0+off*t0,y0);c.lineTo(x+lx+w1+off*t1,y1);c.lineTo(x+lx-w1+off*t1,y1);c.closePath();c.fill()};
   const legs=(cl,cr,cut,skinBelow)=>{const ly=y-3.5;legShape(-3,sw*0.5,skinBelow?shade(sk,-0.08):shade(cl,-0.25),by-28,ly);legShape(3,-sw*0.5,skinBelow?sk:cr,by-28,ly);if(cut!==null){legShape(-3,sw*0.5,shade(cl,-0.25),by-28,cut);legShape(3,-sw*0.5,cl,by-28,cut)}};
   if(bot==='kleid'||bot==='rock'||bot==='mini'||bot==='swim'||bot==='slip')legs(sk,sk,null,true);
@@ -3875,16 +3884,8 @@ drawSim=function(c,x,y,ph,mv,dir,L){if(!isFinite(x)||!isFinite(y))return;ensureL
   c.fillStyle=shade(sk,-0.15);rr(c,x-2.4,by-50,4.8,6,2);c.fill();if(L.tat&&L.tat.hals)drawTat(c,x+dir*0.4,by-47.6,L.tat.hals,0.5);
   if(A==='kette'){c.strokeStyle='#e8b830';c.lineWidth=0.8;c.beginPath();c.arc(x,by-46.5,3.6,0.15,Math.PI-0.15);c.stroke();ell(c,x,by-42.8,0.9,0.9,'#ffd75e')}
   if(A==='perlen'){for(let i=0;i<7;i++){const a=0.25+i*(Math.PI-0.5)/6;ell(c,x+Math.cos(a)*3.6,by-46.5+Math.sin(a)*3.6,0.7,0.7,'#f8f4ec')}}
-  const hx=x+dir*0.6,hy=by-56,hc=L.hair;
+  hairDrape(c,L,x+dir*0.6,by-56,dir);const hx=x+dir*0.6,hy=by-56,hc=L.hair;
   const hg=c.createLinearGradient(0,hy-9,0,hy+2);hg.addColorStop(0,shade(hc,0.2));hg.addColorStop(1,shade(hc,-0.1));
-  /* Haare hinten */
-  c.fillStyle=shade(hc,-0.12);
-  if(HB2(c,hs,hx,hy,dir,hc)){}else if(hs==='lang'){c.beginPath();c.ellipse(hx-dir*3.2,hy+4,6,11.5,dir*0.15,0,7);c.fill()}
-  else if(hs==='wellen'){c.beginPath();c.moveTo(hx-7,hy-2);for(let i=0;i<=6;i++){const yy=hy-2+i*2.6;c.lineTo(hx-7.5-dir*1.5+Math.sin(i*1.6)*1.4,yy)}for(let i=6;i>=0;i--){const yy=hy-2+i*2.6;c.lineTo(hx+6.5-dir*1.5+Math.sin(i*1.6+1)*1.4,yy)}c.closePath();c.fill()}
-  else if(hs==='bob'){c.beginPath();c.ellipse(hx-dir*0.5,hy+1.5,7.6,7.4,0,0,7);c.fill()}
-  else if(hs==='pferd'){c.beginPath();c.moveTo(hx-dir*5,hy-3);c.quadraticCurveTo(hx-dir*11,hy+2,hx-dir*8,hy+12);c.quadraticCurveTo(hx-dir*6,hy+4,hx-dir*3,hy-2);c.fill();ell(c,hx-dir*5.5,hy-3,1.6,1.6,'#d94a4a')}
-  else if(hs==='zopf'){for(let i=0;i<5;i++)ell(c,hx+dir*5.5,hy+2+i*3,2.1,1.8,shade(hc,-0.08*(i%2)));ell(c,hx+dir*5.5,hy+17,1.2,1.2,'#d94a4a')}
-  else if(hs==='afro'){c.fillStyle=shade(hc,-0.05);c.beginPath();c.arc(hx,hy-2.5,10.2,0,7);c.fill()}
   ell(c,hx-dir*6.1,hy+0.5,1.4,2.3,shade(sk,-0.08));
   const fg=c.createRadialGradient(hx+dir*1.5,hy-2,1,hx,hy,8.5);fg.addColorStop(0,shade(sk,0.12));fg.addColorStop(1,shade(sk,-0.12));c.fillStyle=fg;c.beginPath();c.ellipse(hx,hy,6.2,7.3,0,0,7);c.fill();
   c.fillStyle=shade(sk,-0.1);c.beginPath();c.ellipse(hx+dir*0.5,hy+5.2,3.6,1.6,0,0,Math.PI);c.fill();
@@ -3895,7 +3896,7 @@ drawSim=function(c,x,y,ph,mv,dir,L){if(!isFinite(x)||!isFinite(y))return;ensureL
   c.fillStyle=fem?'#c75a6a':shade(sk,-0.3);c.beginPath();c.ellipse(hx+dir*1.2,hy+4,1.9,0.8,0,0,7);c.fill();if(fem&&!(L.mu&&L.mu.bl))ell(c,hx+dir*4.2,hy+2,1.4,0.9,'rgba(240,120,130,.35)');if(L.mu)drawMakeup(c,hx,hy,dir,sk,L.mu);
   /* Haare vorne */
   c.fillStyle=hg;
-  if(HF2(c,hs,hx,hy,dir,hc,hg)){}else if(hs==='buzz'){c.globalAlpha=0.85;c.beginPath();c.arc(hx,hy-1,6.4,Math.PI*1.03,Math.PI*1.97);c.fill();c.globalAlpha=1}
+  if(HF2(c,hs,hx,hy,dir,hc,hg,L)){}else if(hs==='buzz'){c.globalAlpha=0.85;c.beginPath();c.arc(hx,hy-1,6.4,Math.PI*1.03,Math.PI*1.97);c.fill();c.globalAlpha=1}
   else if(hs==='locken'){for(let i=0;i<9;i++){const a=Math.PI*(1.0+i/8);ell(c,hx+Math.cos(a)*6,hy-2+Math.sin(a)*5.8,2.4,2.4,i%2?shade(hc,0.12):hc)}ell(c,hx-dir*1,hy-6,3.5,2.2,hc)}
   else if(hs==='undercut'){c.fillStyle=shade(hc,-0.25);c.globalAlpha=0.7;c.beginPath();c.arc(hx,hy-2,6.4,Math.PI*1.05,Math.PI*1.95);c.fill();c.globalAlpha=1;c.fillStyle=hg;c.beginPath();c.ellipse(hx+dir*1,hy-7,6,3.4,dir*0.25,0,7);c.fill()}
   else if(hs==='afro'){for(let i=0;i<10;i++){const a=Math.PI*(0.9+i/9*1.2);ell(c,hx+Math.cos(a)*8,hy-2.5+Math.sin(a)*7.5,2.8,2.8,i%2?shade(hc,0.1):hc)}}
@@ -4363,6 +4364,55 @@ function wrapTxt(c,t,maxW){const w=t.split(' '),L=[];let cur='';for(const x of w
 {const _dl=drawLook;drawLook=function(c,x,y,ph,mv,dir,L){_dl(c,x,y,ph,mv,dir,L);if(L!==save.look||!hiBub)return;const a=Math.min(1,hiBub.life,(5.5-hiBub.life)*3),hx=x+dir*0.6,top=y-86;c.save();c.globalAlpha=a;c.font=`600 6.5px ${FONT}`;const lines=wrapTxt(c,hiBub.t,78),w=Math.max(...lines.map(l=>c.measureText(l).width))+12,h=lines.length*8+8,bx=hx-w/2,by2=top-h;
   c.fillStyle='rgba(255,255,255,.96)';c.strokeStyle='rgba(80,60,120,.35)';c.lineWidth=0.7;rr(c,bx,by2,w,h,h/2>8?8:h/2);c.fill();c.stroke();for(const [cx,cy,r] of[[hx-3,top+3,2.4],[hx-1,top+8,1.6],[hx+0.5,top+12,1]]){c.beginPath();c.arc(cx,cy,r,0,7);c.fill();c.stroke()}
   c.fillStyle='#3a2a55';c.textAlign='center';c.textBaseline='middle';lines.forEach((l,k)=>c.fillText(l,hx,by2+8+k*8));c.restore()}}
+
+/* ================= Haar-Ebenen: Locken über den Schultern (vorne) ================= */
+function hairDrape(c,L,hx,hy,dir){const hs=L.hs||'kurz',hc=L.hair,B=shade(hc,-0.04),HLc=shade(hc,0.18);
+  const lock=(sd,len,w,wav)=>{const x0=hx+sd*6.1,x1=hx+sd*6.9;c.fillStyle=B;c.beginPath();c.moveTo(x0-w/2,hy+1);
+    const n=8;for(let k=0;k<=n;k++){const t=k/n,xx=x0+(x1-x0)*t+(wav?Math.sin(t*9+sd)*wav:0)+w/2*(1-t*0.5);c.lineTo(xx,hy+1+len*t)}
+    for(let k=n;k>=0;k--){const t=k/n,xx=x0+(x1-x0)*t+(wav?Math.sin(t*9+sd)*wav:0)-w/2*(1-t*0.5);c.lineTo(xx,hy+1+len*t)}c.closePath();c.fill();
+    c.strokeStyle=HLc;c.lineWidth=0.35;c.beginPath();for(let k=0;k<=n;k++){const t=k/n,xx=x0+(x1-x0)*t+(wav?Math.sin(t*9+sd)*wav:0)+sd*0.3;k?c.lineTo(xx,hy+2+len*0.9*t):c.moveTo(xx,hy+2)}c.stroke()};
+  const curls=(sd,len)=>{for(let k=0;k*2.6<len;k++)ell(c,hx+sd*(6.3+(k%2)*0.7),hy+2+k*2.6,1.7,1.7,k%2?B:shade(hc,0.06))};
+  const braid=(sx,len,tie)=>{for(let k=0;k*2.6<len;k++)ell(c,sx+((k%2)?0.3:-0.3),hy+3+k*2.6,1.8,1.5,k%2?B:shade(hc,0.05));ell(c,sx,hy+4+len,0.9,0.9,tie)};
+  if(['lang','mittel','pony','curtain','halbzopf'].includes(hs)){lock(-1,17,3.4,0);lock(1,17,3.4,0)}
+  else if(hs==='xl'){lock(-1,24,3.6,0.6);lock(1,24,3.6,0.6)}
+  else if(hs==='wellen'||hs==='beach'){lock(-1,17,3.6,0.8);lock(1,17,3.6,0.8)}
+  else if(hs==='hollywood'){lock(-dir,15,3.6,1.1)}
+  else if(hs==='locken_l'){curls(-1,16);curls(1,16)}
+  else if(hs==='lockenbob'){curls(-1,7);curls(1,7)}
+  else if(hs==='wolf'){lock(-1,11,2.6,0.4);lock(1,11,2.6,0.4)}
+  else if(hs==='lob'){lock(-1,9,2.6,0);lock(1,9,2.6,0)}
+  else if(hs==='zoepfe'){braid(hx-6.4,15,'#e84a5f');braid(hx+6.4,15,'#e84a5f')}
+  else if(hs==='flecht'){braid(hx+dir*5.6,18,'#3d8bfd')}
+  else if(hs==='zopf'){braid(hx+dir*5.5,15,'#d94a4a')}
+  else if(hs==='boxbraids'){c.lineCap='round';for(const sd of[-1,1])for(let k=0;k<3;k++){c.strokeStyle=k%2?B:shade(hc,-0.22);c.lineWidth=1.2;c.beginPath();c.moveTo(hx+sd*(5.2+k*0.8),hy+1);c.quadraticCurveTo(hx+sd*(5.6+k*0.9),hy+10,hx+sd*(6+k*0.8),hy+19-k);c.stroke()}}}
+{const _hb=HB2;HB2=function(c,hs,hx,hy,dir,hc){if(hs==='zoepfe'||hs==='flecht'||hs==='zopf')return true;return _hb(c,hs,hx,hy,dir,hc)}}
+
+/* ================= Scheitel: Pony / Seitenscheitel / Mittelscheitel ================= */
+const PARTABLE=['lang','wellen','beach','xl','lob','bob','locken_l','lockenbob','wolf','halbzopf','hochpferd','pferd','dutt','messy','flecht','zopf','boxbraids','mittel'];
+function drawParted(c,hs,hx,hy,dir,hc,hg,mode){const side=mode!=='mitte',px=side?-dir*2.6:0,dk=shade(hc,-0.32),hl=shade(hc,0.28);
+  c.fillStyle=hg;c.beginPath();c.arc(hx,hy-2.8,6.95,Math.PI*0.96,Math.PI*2.04,false);c.lineTo(hx+6.9,hy-0.6);
+  if(side){const sw=dir>0;// Volumen fällt zur Seite +dir
+    c.quadraticCurveTo(hx+5.6,hy-8.1,hx+px,hy-8.4);}
+  else c.quadraticCurveTo(hx+5,hy-7.6,hx,hy-8.5);
+  if(side)c.quadraticCurveTo(hx-5.6,hy-8.1,hx-6.9,hy-0.6);else c.quadraticCurveTo(hx-5,hy-7.6,hx-6.9,hy-0.6);
+  c.closePath();c.fill();
+  if(side){c.fillStyle=hg;c.beginPath();c.moveTo(hx+px,hy-8.4);c.quadraticCurveTo(hx+dir*2.5,hy-7.4,hx+dir*6.9,hy-3.2);c.quadraticCurveTo(hx+dir*3.5,hy-5.2,hx+px+dir*0.5,hy-7.6);c.closePath();c.fill()}
+  c.strokeStyle=dk;c.lineWidth=0.45;c.beginPath();c.moveTo(hx+px,hy-8.5);c.lineTo(hx+px*0.9,hy-9.5);c.stroke();
+  c.strokeStyle=hl;c.lineWidth=0.35;c.globalAlpha=0.45;for(const sd of[-1,1]){c.beginPath();c.moveTo(hx+px+sd*0.6,hy-8.8);c.quadraticCurveTo(hx+sd*4.4,hy-8.6,hx+sd*6.2,hy-3.5);c.stroke()}c.globalAlpha=1;
+  const loose=!['hochpferd','pferd','dutt','messy','halbzopf','flecht','zopf'].includes(hs);
+  if(loose||hs==='halbzopf'){c.fillStyle=hg;for(const sd of[-1,1]){c.beginPath();c.moveTo(hx+sd*6.95,hy-3);c.quadraticCurveTo(hx+sd*7.4,hy+2,hx+sd*6.6,hy+(hs==='bob'||hs==='lob'?5:7));c.lineTo(hx+sd*5.3,hy+(hs==='bob'||hs==='lob'?4.5:6));c.quadraticCurveTo(hx+sd*5.9,hy+1,hx+sd*5.6,hy-3);c.closePath();c.fill()}}
+  if(hs==='locken_l'||hs==='lockenbob'){for(const sd of[-1,1])for(let k=0;k<4;k++)ell(c,hx+sd*6.6,hy-2+k*2.3,1.6,1.6,k%2?hc:shade(hc,0.1))}
+  if(hs==='dutt'){ell(c,hx-dir*0.5,hy-10.4,3.6,3,hc);ell(c,hx-dir*0.5,hy-11,1.8,1.2,shade(hc,0.25))}
+  if(hs==='messy'){ell(c,hx-dir*0.6,hy-10.6,3.4,2.8,hc);c.strokeStyle=hc;c.lineWidth=0.5;for(const [a,b,d] of[[-2,-12.4,-4],[1.5,-12.9,4],[-3,-9.9,-5.5]]){c.beginPath();c.moveTo(hx+a,hy+b+1.5);c.quadraticCurveTo(hx+a,hy+b,hx+d,hy+b-0.5);c.stroke()}for(const sd of[-1,1]){c.beginPath();c.moveTo(hx+sd*5.8,hy-3);c.quadraticCurveTo(hx+sd*6.9,hy+1,hx+sd*5.8,hy+4);c.stroke()}}
+  if(hs==='halbzopf'){ell(c,hx-dir*1.5,hy-10,2.6,2.1,hc);ell(c,hx-dir*1.5,hy-10.4,1.2,0.8,shade(hc,0.25))}
+  if(hs==='hochpferd'||hs==='pferd')ell(c,hx-dir*(hs==='pferd'?5.5:2.4),hy-(hs==='pferd'?3:9.4),1.6,1.3,'#e84a5f')}
+{const _hf=HF2;HF2=function(c,hs,hx,hy,dir,hc,hg,L){const pt=(L&&L.part)||'seite';if(PARTABLE.includes(hs)&&pt!=='pony'){drawParted(c,hs,hx,hy,dir,hc,hg,hs==='mittel'?'mitte':pt);return true}return _hf(c,hs,hx,hy,dir,hc,hg)}}
+/* Salon: Scheitel wählen */
+{const _rs=renderSalon;renderSalon=function(msg){_rs(msg);const b=document.getElementById('salB');if(!b||!SAL)return;if(SAL.part==null)SAL.part=save.look.part||'seite';
+  const h=`<h4>✨ Scheitel / Pony</h4><div class="chips2">${[['seite','Seitenscheitel'],['mitte','Mittelscheitel'],['pony','Pony (Fransen)']].map(([k,n])=>`<button class="st${SAL.part===k?' cur':''}" data-sp="${k}">${n}<small>gratis</small></button>`).join('')}</div>`;
+  const first=b.querySelector('h4');if(first)first.insertAdjacentHTML('beforebegin',h);b.querySelectorAll('[data-sp]').forEach(x=>x.onclick=()=>{SAL.part=x.dataset.sp;renderSalon()});
+  const go=document.getElementById('salGo'),old=go.onclick;go.onclick=()=>{const before=save.look.hs+save.look.hair;old();if(save.look.hs===SAL.hs&&save.look.hair===SAL.hair){save.look.part=SAL.part;persist();renderSalon('✂️ Fertig! Steht dir super 💇‍♀️')}};drawSalon()}}
+{const _ds=drawSalon;drawSalon=function(){const keep=save.look.part;if(SAL&&SAL.part)save.look.part=SAL.part;_ds();save.look.part=keep}}
 
 /* ================= Start ================= */
 function start(d){
