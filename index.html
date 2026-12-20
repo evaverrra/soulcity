@@ -98,7 +98,7 @@ button{font:inherit;cursor:pointer;border:0}
 <div class="ov on" id="menu">
   <h1>Gartenparadies</h1>
   <p>Gärten, Einkaufszentrum, Tierheim & Büro – ernten, verkaufen, Team führen</p>
-  <div id="play"><input id="pName" maxlength="16" placeholder="Dein Name" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:17px;font-weight:600;font-family:inherit;padding:12px 14px;border-radius:14px;border:2px solid #cfe3c2;margin-bottom:10px;text-align:center"><input id="pYear" type="number" inputmode="numeric" min="1900" max="2030" placeholder="Geburtsjahr (z. B. 1995)" autocomplete="off"><button class="btn" id="bPlay">Spielen</button><p id="verTag" style="text-align:center;color:#fff;opacity:.7;font-size:12px;margin:8px 0 0">Version 36 · Herzklopfen</p></div>
+  <div id="play"><input id="pName" maxlength="16" placeholder="Dein Name" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:17px;font-weight:600;font-family:inherit;padding:12px 14px;border-radius:14px;border:2px solid #cfe3c2;margin-bottom:10px;text-align:center"><input id="pYear" type="number" inputmode="numeric" min="1900" max="2030" placeholder="Geburtsjahr (z. B. 1995)" autocomplete="off"><button class="btn" id="bPlay">Spielen</button><p id="verTag" style="text-align:center;color:#fff;opacity:.7;font-size:12px;margin:8px 0 0">Version 37 · Zimmer 707 Zugang</p></div>
   <h3>Deine Figur</h3>
   <div id="avRow"><div id="avs"><button class="av" data-a="m"><canvas width="144" height="144"></canvas><span>Mann</span></button><button class="av" data-a="f"><canvas width="144" height="144"></canvas><span>Frau</span></button></div></div>
   <h3>Gebiete – tippen zum Hinreisen</h3>
@@ -4172,6 +4172,13 @@ function hkScene(p){const H=hk();H.scene={t:0};P.lock={type:'scene'};P.x=R7.x+60
   setTimeout(()=>{hkFade.innerHTML='<div style="font-size:40px">🌙 ✨</div><div>Etwas später…</div>'},4300);
   setTimeout(()=>{H.scene=null;P.lock=null;P.x=R7.x+520;P.y=R7.y+570;p.aff=Math.min(100,p.aff+10);p.nights=(p.nights||0)+1;if(save.me)save.me.energy=Math.max(10,(save.me.energy||50)-10);hkFade.style.opacity='0';hkFade.style.pointerEvents='none';persist();toast('💞 '+p.n+' kuschelt sich an dich. Sympathie '+Math.round(p.aff)+' %',2600)},6600)}
 {const _h=handleTapFit;handleTapFit=function(wx,wy){if(REG.t==='r707'&&hk().scene)return true;if(REG.t==='r707'&&hkGuest()&&hkG&&Math.abs(wx-hkG.x)<26&&wy>hkG.y-75&&wy<hkG.y+8){if(dist(P.x,P.y,hkG.x,hkG.y)>220){toast('Geh näher hin');return true}hkMenu();return true}return _h(wx,wy)}}
+
+/* ================= Zimmer 707: Zugang robuster ================= */
+let r7cd=0;
+{const _u=update;update=function(dt){_u(dt);r7cd=Math.max(0,r7cd-dt);if(REG.t==='hc'&&(save.hf||1)===7&&!P.lock&&r7cd<=0&&playing){const ly=P.y-HC.y;if(ly<222&&Math.abs(P.x-(HC.x+1310))<34&&P.vy<0){r7cd=3;enter707()}}}}
+{const _e=enter707;enter707=function(){if(!r7().key&&!isAdult()){toast(save.by?'Diese Tür ist verschlossen.':'🔒 Trag zuerst im Menü dein Geburtsjahr ein (ab 18)',2600);return}_e()}}
+function go707(){if(!r7().key){toast('Du hast noch keine Schlüsselkarte für Zimmer 707');return}document.querySelectorAll('.ov.on').forEach(o=>o.classList.remove('on'));const ph=document.getElementById('phone');if(ph)ph.classList.remove('on');playing=true;save.hf=7;teleport(R7.x+120,R7.y+250);toast('🚪 Zimmer 707',1500)}
+{const _r=renderHk;renderHk=function(){_r();const box=document.getElementById('hkBox');if(!box||!r7().key||box.querySelector('#go707'))return;box.insertAdjacentHTML('afterbegin','<button class="btn" id="go707" style="margin-bottom:6px">🚪 Direkt zu Zimmer 707</button>');document.getElementById('go707').onclick=go707}}
 
 /* ================= Start ================= */
 function start(d){
