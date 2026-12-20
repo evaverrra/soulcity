@@ -98,7 +98,7 @@ button{font:inherit;cursor:pointer;border:0}
 <div class="ov on" id="menu">
   <h1>Gartenparadies</h1>
   <p>Gärten, Einkaufszentrum, Tierheim & Büro – ernten, verkaufen, Team führen</p>
-  <div id="play"><input id="pName" maxlength="16" placeholder="Dein Name" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:17px;font-weight:600;font-family:inherit;padding:12px 14px;border-radius:14px;border:2px solid #cfe3c2;margin-bottom:10px;text-align:center"><input id="pYear" type="number" inputmode="numeric" min="1900" max="2030" placeholder="Geburtsjahr (z. B. 1995)" autocomplete="off"><button class="btn" id="bPlay">Spielen</button><p id="verTag" style="text-align:center;color:#fff;opacity:.7;font-size:12px;margin:8px 0 0">Version 23 · Tierheim 2.0</p></div>
+  <div id="play"><input id="pName" maxlength="16" placeholder="Dein Name" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:17px;font-weight:600;font-family:inherit;padding:12px 14px;border-radius:14px;border:2px solid #cfe3c2;margin-bottom:10px;text-align:center"><input id="pYear" type="number" inputmode="numeric" min="1900" max="2030" placeholder="Geburtsjahr (z. B. 1995)" autocomplete="off"><button class="btn" id="bPlay">Spielen</button><p id="verTag" style="text-align:center;color:#fff;opacity:.7;font-size:12px;margin:8px 0 0">Version 24 · Ruhiger & Vorräte</p></div>
   <h3>Deine Figur</h3>
   <div id="avRow"><div id="avs"><button class="av" data-a="m"><canvas width="144" height="144"></canvas><span>Mann</span></button><button class="av" data-a="f"><canvas width="144" height="144"></canvas><span>Frau</span></button></div></div>
   <h3>Gebiete – tippen zum Hinreisen</h3>
@@ -1314,7 +1314,7 @@ function addCarer(){PC.push({x:PETR.x+800+PC.length*30,y:PETR.y+PETR.h-110,tg:nu
 const bowlPos=(k,w)=>{const e=ENC(k);return{x:e.x+(w?110:55),y:e.y+e.h-42}};
 const toyPos=k=>{const e=ENC(k);return{x:e.x+e.w-60,y:e.y+e.h-48}};
 function updPets(dt){
-  const PS=save.pets;if(!PS.b||!PA.length)return;const dec=(PS.vet?0.65:1)*(isDay()?1:0.4);let don=0;
+  const PS=save.pets;if(!PS.b||!PA.length)return;const dec=(PS.vet?0.65:1)*(isDay()?1:0.4)*0.4;let don=0;
   for(let k=0;k<8;k++){const s=PS.a[k];if(!s)continue;const A=PA[k],e=ENC(k);
     s.food=Math.max(0,s.food-0.2*dt*dec);s.water=Math.max(0,s.water-0.28*dt*dec);s.love=Math.max(0,s.love-0.16*dt*dec);s.fun=Math.max(0,s.fun-0.2*dt*dec);
     if(A.need==='w'&&(s.bw<=0||s.water>=99))A.need=null;if(A.need==='f'&&(s.bf<=0||s.food>=99))A.need=null;
@@ -2106,11 +2106,11 @@ function openOfficeUI(k){const T=document.getElementById('oT'),Pp=document.getEl
   else if(k==='pc'){T.textContent='PC · Bestellungen';const low=invLow();
     let need='';low.forEach(k2=>{need+=`<div class="dr"><span>${FOODS[k2]} für ${PETD[k2].n}</span><b>${save.inv['f'+k2]||0} übrig</b></div>`});
     Pp.innerHTML=low.length?'<b style="color:#ff6b6b">Das muss bestellt werden:</b>':'Alles ist genug vorrätig. Du kannst trotzdem nachbestellen.';
-    const nCost=low.reduce((a,k2)=>a+fillCost(k2)*10,0);
-    h=need+(low.length?`<button class="btn" id="oAll" ${save.money<nCost?'disabled':''}>Alles Nötige bestellen · ${fmt(nCost)}</button>`:'');
-    for(let k2=0;k2<8;k2++){if(!save.pets.a[k2])continue;h+=`<button class="lb2" data-f="${k2}" ${!canPay(fillCost(k2)*10)?'disabled':''}><span class="e">📦</span><span><b>${FOODS[k2]} · 10 Portionen</b><small>Vorrat: ${save.inv['f'+k2]||0}</small></span><em>${fmt(fillCost(k2)*10)}</em></button>`}
+    const nCost=low.reduce((a,k2)=>a+fillCost(k2)*40,0);
+    h=need+(low.length?`<button class="btn" id="oAll" ${!canPay(nCost)?'disabled':''}>Alles Nötige bestellen · ${fmt(nCost)}</button>`:'');
+    for(let k2=0;k2<8;k2++){if(!save.pets.a[k2])continue;h+=`<button class="lb2" data-f="${k2}" ${!canPay(fillCost(k2)*40)?'disabled':''}><span class="e">📦</span><span><b>${FOODS[k2]} · 60 Portionen</b><small>Vorrat: ${save.inv['f'+k2]||0}</small></span><em>${fmt(fillCost(k2)*40)}</em></button>`}
     if(!nAdopt())h+='<p>Sobald du Tiere im Tierheim hast, bestellst du hier ihr Futter.</p>';
-    box.innerHTML=h;const buyF=k2=>{const c=fillCost(k2)*10;if(!pay(c,FOODS[k2]))return false;save.inv['f'+k2]=(save.inv['f'+k2]||0)+10;return true};
+    box.innerHTML=h;const buyF=k2=>{const c=fillCost(k2)*40;if(!pay(c,FOODS[k2]))return false;save.inv['f'+k2]=(save.inv['f'+k2]||0)+60;return true};
     box.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{if(buyF(+b.dataset.f)){snd(880,0.08,'triangle',0.05);toast('Geliefert!');persist();openOfficeUI('pc')}});
     const all=document.getElementById('oAll');if(all)all.onclick=()=>{low.forEach(buyF);chord();toast('Bestellung geliefert – das Futter ist im Tierheim');persist();openOfficeUI('pc')}}
   offEl.classList.add('on')}
@@ -2173,9 +2173,9 @@ function openMap(){mapEl.classList.add('on');openMapOld();document.getElementByI
 /* ================= Büro-Bestellungen & Stellen ================= */
 JOBS.dr={n:'Fahrer/in',rel:[1,2]};
 const SUP=[
- {k:'roll',n:'Kassenrollen',pack:50,c:500,ic:'🧾',d:'Für alle Kassen. Ohne Rollen wird nur halb so schnell kassiert.'},
- {k:'bag',n:'Abfallsäcke',pack:30,c:300,ic:'🗑️',d:'Zum Leeren der Abfalleimer – für dich und die Reinigungskräfte.'},
- {k:'ticket',n:'Parktickets',pack:200,c:800,ic:'🎫',d:'Ohne Tickets verdienen die Parkplätze nichts.'},
+ {k:'roll',n:'Kassenrollen',pack:600,c:1500,ic:'🧾',d:'Für alle Kassen. Ohne Rollen wird nur halb so schnell kassiert.'},
+ {k:'bag',n:'Abfallsäcke',pack:200,c:900,ic:'🗑️',d:'Zum Leeren der Abfalleimer – für dich und die Reinigungskräfte.'},
+ {k:'ticket',n:'Parktickets',pack:1000,c:2500,ic:'🎫',d:'Ohne Tickets verdienen die Parkplätze nichts.'},
  {k:'paper',n:'Büropapier',pack:500,c:400,ic:'📄',d:'Die Manager brauchen es für die Tagesabrechnung um 22 Uhr.'},
 ];
 let supWarn=0;
@@ -2186,7 +2186,7 @@ const rollMul=()=>supOn()&&(save.inv.roll||0)<=0?2:1;
 function starterSup(){if(supOn()&&!save.inv.init){save.inv.roll=50;save.inv.bag=30;save.inv.ticket=200;save.inv.paper=100;save.inv.init=1}}
 function nMgr(){let n=0;for(const k in save.staff)if(save.staff[k].mg)n++;return n}
 function needList(){const a=[];if(!supOn())return a;
-  invLow().forEach(k=>a.push({id:'f'+k,n:FOODS[k]+' ('+PETD[k].n+')',have:have('f'+k),pack:10,c:fillCost(k)*10,ic:'🦴'}));
+  invLow().forEach(k=>a.push({id:'f'+k,n:FOODS[k]+' ('+PETD[k].n+')',have:have('f'+k),pack:60,c:fillCost(k)*40,ic:'🦴'}));
   const S=k=>SUP.find(x=>x.k===k);
   if(have('roll')<5)a.push(Object.assign({id:'roll',have:have('roll')},S('roll')));
   if(have('bag')<3)a.push(Object.assign({id:'bag',have:have('bag')},S('bag')));
@@ -2213,7 +2213,7 @@ function openPC(tab){const T=document.getElementById('oT'),Pp=document.getElemen
     if(need.length){h+='<div class="needbox"><b>Das muss bestellt werden:</b>';need.forEach(x=>{h+=`<div class="dr"><span>${x.ic} ${x.n}</span><b>${x.have} übrig</b></div>`});h+=`<button class="btn" id="oAll" ${!canPay(nCost)?'disabled':''}>💳 Alles Nötige bestellen · ${fmt(nCost)}</button></div>`}
     else h+='<p>✓ Alles ist genug vorrätig.</p>';
     h+='<h4 class="h4d">Katalog</h4>';
-    const cat=SUP.map(x=>Object.assign({id:x.k},x));for(let i=8;i<Z.length;i++)if(isOpen(i))cat.push({id:'w'+i,n:'Ware: '+SHOPS[ZONES[i].sh].n,pack:100,c:wareCost(i),ic:'📦',d:SHOPS[ZONES[i].sh].cat+' – damit werden die Regale aufgefüllt.'});for(let k=0;k<8;k++)if(save.pets.a[k])cat.push({id:'f'+k,n:FOODS[k],pack:10,c:fillCost(k)*10,ic:'🦴',d:'Für '+PETD[k].n+' ('+PETD[k].a+')'});
+    const cat=SUP.map(x=>Object.assign({id:x.k},x));for(let i=8;i<Z.length;i++)if(isOpen(i))cat.push({id:'w'+i,n:'Ware: '+SHOPS[ZONES[i].sh].n,pack:400,c:wareCost(i)*3,ic:'📦',d:SHOPS[ZONES[i].sh].cat+' – damit werden die Regale aufgefüllt.'});for(let k=0;k<8;k++)if(save.pets.a[k])cat.push({id:'f'+k,n:FOODS[k],pack:60,c:fillCost(k)*40,ic:'🦴',d:'Für '+PETD[k].n+' ('+PETD[k].a+')'});
     h+=payToggle();cat.forEach((x,i)=>{h+=`<button class="lb2" data-i="${i}" ${!canPay(x.c)?'disabled':''}><span class="e">${x.ic}</span><span><b>${x.n} · ${x.pack} Stück</b><small>${x.d} Vorrat: ${have(x.id)}</small></span><em>${fmt(x.c)}</em></button>`});
     box.innerHTML=h;box.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(buyItem(cat[+b.dataset.i])){snd(880,0.08,'triangle',0.05);toast('Geliefert!');persist();openPC('order')}});
     const all=document.getElementById('oAll');if(all)all.onclick=()=>{if(!canPay(nCost)){pay(nCost);return}need.forEach(buyItem);chord();toast('Alles geliefert!');persist();openPC('order')}}
@@ -2244,7 +2244,7 @@ function drawToilets(c,ents,grp){
   else for(const t of toiletPts())drawToiletAt(c,t,ents)}
 
 /* ================= Toiletten-Pflege, Reinigungswagen, Lager ================= */
-SUP.push({k:'tp',n:'Toilettenpapier',pack:48,c:300,ic:'🧻',d:'Die Reinigungskräfte füllen damit die Toiletten auf.'},{k:'soap',n:'Putzmittel',pack:20,c:400,ic:'🧴',d:'Zum Putzen der Toiletten mit dem Mopp.'});
+SUP.push({k:'tp',n:'Toilettenpapier',pack:96,c:450,ic:'🧻',d:'Die Reinigungskräfte füllen damit die Toiletten auf.'},{k:'soap',n:'Putzmittel',pack:20,c:400,ic:'🧴',d:'Zum Putzen der Toiletten mit dem Mopp.'});
 const _nl=needList;needList=function(){const a=_nl();if(!supOn())return a;const F=k=>SUP.find(x=>x.k===k);
   if(have('tp')<10)a.push(Object.assign({id:'tp',have:have('tp')},F('tp')));if(have('soap')<3)a.push(Object.assign({id:'soap',have:have('soap')},F('soap')));return a};
 const _ss=starterSup;starterSup=function(){_ss();if(supOn()&&!save.inv.init2){save.inv.tp=(save.inv.tp||0)+48;save.inv.soap=(save.inv.soap||0)+20;save.inv.init2=1}};
@@ -2589,7 +2589,7 @@ const _dp=drawProd;drawProd=function(c,t,col,x,y,s){const N=['flower','balloon',
   else if(t==='burger'){ell(c,0,-3,7,3.5,'#d9a066');c.fillStyle='#4caf50';c.fillRect(-7,-1,14,1.6);c.fillStyle='#6b3d12';rr(c,-7,0.5,14,3,1.5);c.fill();ell(c,0,4.5,7,2.2,'#d9a066');for(let i=0;i<3;i++)ell(c,-3+i*3,-4.5,0.6,0.4,'#fff')}
   else if(t==='ticket'){c.fillStyle='#ffcf3a';rr(c,-8,-4,16,8,1.5);c.fill();c.fillStyle='#3a6ea5';c.font=`700 4.5px ${FONT}`;c.textAlign='center';c.textBaseline='middle';c.fillText('RIDE',0,0);ell(c,-8,0,1.5,1.5,'#fff');ell(c,8,0,1.5,1.5,'#fff')}
   c.restore()};
-const _nl2=needList;needList=function(){const a=_nl2();if(!supOn())return a;for(let i=8;i<Z.length;i++)if(isOpen(i)&&(save.inv['w'+i]||0)<30)a.push({id:'w'+i,n:'Ware '+SHOPS[ZONES[i].sh].n,have:Math.floor(save.inv['w'+i]||0),pack:100,c:wareCost(i),ic:'📦'});return a};
+const _nl2=needList;needList=function(){const a=_nl2();if(!supOn())return a;for(let i=8;i<Z.length;i++)if(isOpen(i)&&(save.inv['w'+i]||0)<30)a.push({id:'w'+i,n:'Ware '+SHOPS[ZONES[i].sh].n,have:Math.floor(save.inv['w'+i]||0),pack:400,c:wareCost(i)*3,ic:'📦'});return a};
 function drawCityStreet(c){const Y=STR.y,po=plazaOpen();c.fillStyle=po?'#8d9096':'#bdb8ab';c.fillRect(20,Y+360,1960,240);c.fillStyle='#fff';for(let x=40;x<1980;x+=90)c.fillRect(x,Y+478,50,6);
   c.fillStyle='#ddd5c5';c.fillRect(20,Y+200,1960,160);c.fillRect(1890,Y,90,200);
   for(let k=0;k<6;k++){const x=sfx(k),own=k===5||isOpen(28+k),col=k===5?'#1d2a4d':own?SHOPS[20+k].bc:'#b8ab90';c.fillStyle='rgba(0,0,0,.18)';c.fillRect(x+10,Y+14,290,200);c.fillStyle=col;c.fillRect(x,Y,290,200);c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=6;c.strokeRect(x,Y,290,200);
@@ -3140,7 +3140,7 @@ const BREEDS=[['Labrador','#e8c07a','#f4dca8'],['Dackel','#8b4a2b','#b0703f'],['
 const DOG={x:0,y:0,dir:1,t:0,mv:false,idle:0,heart:0,trick:0};
 function dogDef(){const B=BREEDS[save.dog.b]||BREEDS[0];return{k:'dog',c:B[1],c2:B[2]}}
 function dogStep(dt){const d=save.dog;if(!d)return;DOG.t+=dt;DOG.heart=Math.max(0,DOG.heart-dt);DOG.trick=Math.max(0,DOG.trick-dt);
-  d.hunger=Math.max(0,(d.hunger??90)-dt*0.05);d.love=Math.max(0,(d.love??80)-dt*0.02);
+  d.hunger=Math.max(0,(d.hunger??90)-dt*0.02);d.love=Math.max(0,(d.love??80)-dt*0.008);
   if(d.hunger<20&&!dogStep.warn){dogStep.warn=true;toast('🐶 '+d.n+' hat Hunger – im Hund-App füttern',2400)}if(d.hunger>40)dogStep.warn=false;
   let tx=P.x-P.dir*30,ty=P.y+8;const pm=Math.hypot(P.vx,P.vy)>10;DOG.idle=pm?0:DOG.idle+dt;
   if(REG.t==='hs'&&DOG.idle>5){tx=HS.x+1060;ty=HS.y+440}
@@ -3536,6 +3536,27 @@ renderDog=function(msg){const box=document.getElementById('dogBox'),d=save.dog;l
 {const st=document.createElement('style');st.textContent='.slot.hl{border-color:#ffd23f;background:#fffbea}';document.head.appendChild(st)}
 TIPS.pets2=[['Neu im Tierheim: Jeden Morgen bringen Tierschutz-Transporte 5–10 Tiere pro Art (Aufnahme 50 pro Tier).',null],['Kunden adoptieren für eine Schutzgebühr und kaufen am Stand Tierzubehör – das Geld landet in der Tierheim-Kasse.',null],['Tippe auf das Schild „🐾 … warten“: Dort gibst du Namen und kannst selbst ein Tier adoptieren.',null]];
 setInterval(()=>{try{if(save&&!save.tipsOff&&REG.t==='pets'&&save.pets.b&&!(save.tipsSeen&&save.tipsSeen.pets2)&&!TIP&&playing&&!document.querySelector('.ov.on'))showTips('pets2')}catch(e){}},1600);
+
+/* ================= Langsamere Bedürfnisse ================= */
+const _updNeeds20=updNeeds;updNeeds=function(dt){_updNeeds20(dt*0.4)};
+/* ================= Handy: Eingaben nicht durch Auffrischen löschen ================= */
+const _rpp20=renderPhonePage;renderPhonePage=function(id){const a=document.activeElement;if(a&&a.tagName==='INPUT'&&a.closest('#phone'))return;return _rpp20(id)};
+/* ================= Besucher im Tierheim ================= */
+let SV=[],svSpawn=2;
+function updShelterVisitors(dt){if(REG.t!=='pets'||!save.pets.b)return;const PS=save.pets;const ex={x:PETR.x+620,y:PETR.y+PETR.h-24};
+  svSpawn-=dt;if(isDay()&&svSpawn<=0&&SV.length<9){svSpawn=4+Math.random()*6;const ks=[];for(let k=0;k<8;k++)if(PS.a[k])ks.push(k);if(ks.length){SV.push(mkPerson({x:ex.x+rnd(-30,30),y:ex.y,st:'in',plan:[pick(ks),pick(ks)],w:0,pet:null}))}}
+  for(const v of SV){
+    if(v.st==='in'||v.st==='go'){const k=v.plan[0],e=ENC(k);v.tx=v.tx??(e.x+40+Math.random()*(e.w-80));v.ty=v.ty??(e.y+e.h+40);v.mv=!moveTo(v,v.tx,v.ty,70,dt);if(!v.mv){v.st='look';v.w=3+Math.random()*5}}
+    else if(v.st==='look'){v.mv=false;v.w-=dt;if(v.w<=0){v.plan.shift();v.tx=v.ty=undefined;if(v.plan.length)v.st='go';else if(Math.random()<0.45){v.st='shop';v.tx=PETR.x+820+rnd(-40,40);v.ty=PETR.y+PETR.h-70}else{v.st='out'}}}
+    else if(v.st==='shop'){v.mv=!moveTo(v,v.tx,v.ty,70,dt);if(!v.mv){v.w=(v.w>0?v.w:3)-dt;if(v.w<=0.05){v.bag=1;v.st='out'}}}
+    else if(v.st==='out'){v.mv=!moveTo(v,ex.x,ex.y+30,80,dt);if(!v.mv)v.gone=true}
+    if(v.pet){const pd=v.pet;pd.x+=(v.x-18-pd.x)*Math.min(1,dt*4);pd.y+=(v.y+6-pd.y)*Math.min(1,dt*4)}}
+  SV=SV.filter(v=>!v.gone)}
+const _upd20=update;update=function(dt){_upd20(dt);try{updShelterVisitors(dt)}catch(e){}};
+/* Bei einer Kunden-Adoption nimmt ein Besucher das Tier mit */
+const _updPets20=updPets;updPets=function(dt){const before=save.pets&&save.pets.adoptDay||0;_updPets20(dt);const PS=save.pets;if(!PS||!PS.b)return;
+  if((PS.adoptDay||0)>before&&REG.t==='pets'){const v=SV.find(x=>!x.pet&&x.st!=='out');const k=(()=>{for(let k=0;k<8;k++)if(PS.a[k])return k;return 0})();if(v){const m=/\((.+?)\)/.exec((PS.log&&PS.log[0])||'');const sp=PETD.findIndex(p=>m&&p.a===m[1]);v.pet={k:sp>=0?sp:k,x:v.x-18,y:v.y+6};v.st='out';v.bag=1}}};
+const _drawPets20=drawPets;drawPets=function(c,ents){_drawPets20(c,ents);for(const v of SV){ents.push({y:v.y,f:()=>{drawChar(c,v.x,v.y,v.ph,!!v.mv,v.dir,v.shirt,v.skin,v.hair,null,false,v.fem);if(v.bag){c.fillStyle='#d63031';rr(c,v.x+8,v.y-30,10,12,2);c.fill()}}});if(v.pet){const pd=v.pet;ents.push({y:pd.y,f:()=>drawAnimal(c,PETD[pd.k],pd.x,pd.y,v.x>pd.x?1:-1,time,true,0.7)})}}};
 
 /* ================= Start ================= */
 function start(d){
