@@ -98,7 +98,7 @@ button{font:inherit;cursor:pointer;border:0}
 <div class="ov on" id="menu">
   <h1>Gartenparadies</h1>
   <p>Gärten, Einkaufszentrum, Tierheim & Büro – ernten, verkaufen, Team führen</p>
-  <div id="play"><input id="pName" maxlength="16" placeholder="Dein Name" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:17px;font-weight:600;font-family:inherit;padding:12px 14px;border-radius:14px;border:2px solid #cfe3c2;margin-bottom:10px;text-align:center"><input id="pYear" type="number" inputmode="numeric" min="1900" max="2030" placeholder="Geburtsjahr (z. B. 1995)" autocomplete="off"><button class="btn" id="bPlay">Spielen</button><p id="verTag" style="text-align:center;color:#fff;opacity:.7;font-size:12px;margin:8px 0 0">Version 22 · Grachtengasse & ☰-Menü</p></div>
+  <div id="play"><input id="pName" maxlength="16" placeholder="Dein Name" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:17px;font-weight:600;font-family:inherit;padding:12px 14px;border-radius:14px;border:2px solid #cfe3c2;margin-bottom:10px;text-align:center"><input id="pYear" type="number" inputmode="numeric" min="1900" max="2030" placeholder="Geburtsjahr (z. B. 1995)" autocomplete="off"><button class="btn" id="bPlay">Spielen</button><p id="verTag" style="text-align:center;color:#fff;opacity:.7;font-size:12px;margin:8px 0 0">Version 23 · Tierheim 2.0</p></div>
   <h3>Deine Figur</h3>
   <div id="avRow"><div id="avs"><button class="av" data-a="m"><canvas width="144" height="144"></canvas><span>Mann</span></button><button class="av" data-a="f"><canvas width="144" height="144"></canvas><span>Frau</span></button></div></div>
   <h3>Gebiete – tippen zum Hinreisen</h3>
@@ -1283,7 +1283,7 @@ function spPads(){
     if(f===0&&!floorOpen(2)&&!floorOpen(3))out.push({id:'floor3',k:'floor',n:3,x:MX+440,y:y0+470,c:FLOORC[3],name:'3. OG eröffnen (per Lift)',ic:'up',big:true});
   }else if(r.t==='street'){for(let k=0;k<5;k++){const j=20+k;if(!isOpen(8+j))out.push({id:'rent'+j,k:'rent',j,x:sfx(k)+145,y:STR.y+300,c:RENT(j),name:SHOPS[j].cat+': '+SHOPS[j].n,ic:'house'})}
   }else if(r.t==='pets'){
-    const n=nAdopt();if(n<8){const e=ENC(n);out.push({id:'adopt'+n,k:'adopt',n,x:e.x+e.w/2,y:e.y+e.h/2+20,c:ADOPT(n),name:PETD[n].n+' ('+PETD[n].a+') aufnehmen',ic:'paw',big:true})}
+    const n=nAdopt();if(n<8){const e=ENC(n);out.push({id:'adopt'+n,k:'adopt',n,x:e.x+e.w/2,y:e.y+e.h/2+20,c:ADOPT(n),name:PETD[n].a+'-Gehege eröffnen',ic:'paw',big:true})}
     for(let k=0;k<8;k++){const s=PS.a[k];if(s&&!s.toy){const e=ENC(k);out.push({id:'toy'+k,k:'toy',n:k,x:e.x+e.w-60,y:e.y+e.h-48,c:TOYC(k),name:'Spielbox',ic:'gift'})}}
     const by=PETR.y+PETR.h-60;let px=PETR.x+1040;
     if(n>0&&PS.care<3){out.push({id:'care'+PS.care,k:'care',x:px,y:by,c:CAREC[PS.care],name:'Pfleger '+(PS.care+1),ic:'helper'});px+=150}
@@ -1445,7 +1445,7 @@ function updAlways(dt){
 /* ---------- Tippen in der Welt ---------- */
 function handleTap(sx,sy){
   if(!playing)return;const wx=cam.x+(sx-W/2)/S,wy=cam.y+(sy-H/2)/S;
-  if(handleTapATM(wx,wy)||handleTapG(wx,wy)||handleTapDog(wx,wy)||handleTap2(wx,wy)||handleTap3(wx,wy)||handleTap5(wx,wy)||handleTap4(wx,wy))return;
+  if(handleTapPetsX(wx,wy)||handleTapATM(wx,wy)||handleTapG(wx,wy)||handleTapDog(wx,wy)||handleTap2(wx,wy)||handleTap3(wx,wy)||handleTap5(wx,wy)||handleTap4(wx,wy))return;
   if(REG.t==='zone'&&isOpen(REG.i)){const z=Z[REG.i],wp=WCZ(z),tx=z.ox+wp[0],ty=z.oy+wp[1];if(dist(wx,wy,tx,ty-30)<40){if(dist(P.x,P.y,tx,ty)>170){toast('Geh näher zur Toilette');return}const d=wcClean(z,'p');if(d.length)toast('Toilette '+d.join(' und ')+' ✓');else if(!supOn()||(have('soap')>0&&have('tp')>0))toast('Die Toilette ist sauber und voll');return}}
   if(REG.t==='mall'){const f=REG.f,bx=MX+222,by=mfy(f)+150;
     if(dist(wx,wy,bx,by)<40){if(dist(P.x,P.y,bx,by+60)>240){toast('Geh näher zum Aufzug');return}callLift(f);return}
@@ -3173,8 +3173,8 @@ function renderDog(){const box=document.getElementById('dogBox'),d=save.dog;let 
   document.getElementById('dPet').onclick=()=>{d.love=Math.min(100,d.love+15);DOG.heart=1;snd(900,0.1,'sine',0.04);persist();renderDog()};
   document.getElementById('dFeed').onclick=()=>{if(save.money<4)return;save.money-=4;d.hunger=Math.min(100,d.hunger+35);DOG.heart=1;snd(500,0.1,'triangle',0.04);toast(d.n+' frisst genüsslich 🍖');persist();renderDog()};
   document.getElementById('dTrick').onclick=()=>{DOG.trick=1.2;d.love=Math.min(100,d.love+5);toast(d.n+' gibt Pfote und hüpft! 🐾');persist()}}
-{const hb=document.querySelector('[data-app2="phStyle"]');if(hb)hb.insertAdjacentHTML('afterend','<button class="app" data-app2="phDog"><i style="background:linear-gradient(135deg,#f6a04d,#c7621a)">🐶</i>Hund</button>');
- const pg=document.getElementById('phStyle');if(pg)pg.insertAdjacentHTML('afterend','<div class="phpage" id="phDog"><button class="pback" data-back>‹ Zurück</button><h2>Mein Hund</h2><div id="dogBox"></div></div>');
+{const hb=document.querySelector('[data-app2="phStyle"]');if(hb)hb.insertAdjacentHTML('afterend','<button class="app" data-app2="phDog"><i style="background:linear-gradient(135deg,#f6a04d,#c7621a)">🐾</i>Haustier</button>');
+ const pg=document.getElementById('phStyle');if(pg)pg.insertAdjacentHTML('afterend','<div class="phpage" id="phDog"><button class="pback" data-back>‹ Zurück</button><h2>Mein Haustier</h2><div id="dogBox"></div></div>');
  const nb=document.querySelector('[data-app2="phDog"]');if(nb)nb.onclick=()=>phonePage('phDog');const bk=document.querySelector('#phDog [data-back]');if(bk)bk.onclick=()=>phonePage('phHome');
  const st=document.createElement('style');st.textContent='.nbar{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px}.nbar span{width:60px}.nbar i{flex:1;height:10px;background:#e6efe0;border-radius:6px;overflow:hidden;display:block}.nbar b{display:block;height:100%;background:#f6a04d}';document.head.appendChild(st)}
 const _rpp13=renderPhonePage;renderPhonePage=function(id){if(id==='phDog'){renderDog();return}_rpp13(id)};
@@ -3378,7 +3378,7 @@ allUnlocks=function(){const a=[],M=save.mall,PS=save.pets;
     const n=parkN();if(n<6)a.push(['🅿️','Parkplatz P'+(n+1),'Vorplatz · '+fmt(PARKC[n]),{c:PARKC[n],run:sp('park',{n},'Parkplatz')}]);
     if(M.b)for(let f=1;f<4;f++)if(!floorOpen(f))a.push(['⬆️',floorName(f)+' eröffnen','Einkaufszentrum · '+fmt(FLOORC[f]),{c:FLOORC[f],run:sp('floor',{n:f},floorName(f))}]);
     for(let j=0;j<25;j++){if(isOpen(8+j))continue;const f=Math.floor(j/5);if(j<20&&(!M.b||!floorOpen(f)))continue;a.push(['🏬','Mieten: '+SHOPS[j].n+' ('+SHOPS[j].cat+')',(j<20?'Einkaufszentrum '+floorName(f):'Hauptstrasse')+' · '+fmt(RENT(j)),{c:RENT(j),run:sp('rent',{j},SHOPS[j].n)}])}
-    if(PS.b){const n2=nAdopt();if(n2<8)a.push(['🐶',PETD[n2].n+' aufnehmen','Tierheim · '+fmt(ADOPT(n2)),{c:ADOPT(n2),run:()=>{spBuy({k:'adopt',n:n2,x:P.x,y:P.y,name:PETD[n2].n});if(PA.length)initPets()}}]);
+    if(PS.b){const n2=nAdopt();if(n2<8)a.push(['🐶',PETD[n2].a+'-Gehege eröffnen','Tierheim · '+fmt(ADOPT(n2)),{c:ADOPT(n2),run:()=>{spBuy({k:'adopt',n:n2,x:P.x,y:P.y,name:PETD[n2].n});if(PA.length)initPets()}}]);
       if(PS.care<3&&n2>0)a.push(['🧑‍⚕️','Pfleger '+(PS.care+1),'Tierheim · '+fmt(CAREC[PS.care]),{c:CAREC[PS.care],run:sp('care',{},'Pfleger')}]);
       if(!PS.vet&&n2>1)a.push(['🩺','Tierärztin','Tierheim · '+fmt(VETC),{c:VETC,run:sp('vet',{},'Tierärztin')}]);
       if(!PS.auto&&n2>2)a.push(['🥣','Futterautomat','Tierheim · '+fmt(AUTOC),{c:AUTOC,run:sp('auto',{},'Futterautomat')}])}}
@@ -3457,6 +3457,86 @@ TIPS.hud=[['Neu: Unten links ist der ☰-Knopf. Damit blendest du alle Anzeigen 
 setInterval(()=>{try{if(save&&!save.tipsOff&&save.tipsSeen&&save.tipsSeen.bank&&!save.tipsSeen.hud&&!TIP&&playing&&!document.querySelector('.ov.on'))showTips('hud')}catch(e){}},1700);
 
 {const _opc18=openPC;openPC=function(tab){_opc18(tab);if(tab!=='tasks')return;document.querySelectorAll('#oList [data-tk]').forEach(b=>b.onclick=()=>{const x=TASKS_CACHE[+b.dataset.tk];if(!x||!x[3])return;const A=x[3];askConfirm(x[1].replace('Freischalten: ',''),x[2].split(' · ')[0]+' – jetzt direkt freischalten? Wähle 💳 Karte oder 💵 Bar.',A.c,()=>{A.run();persist();setTimeout(()=>{if(offEl.classList.contains('on'))openPC('tasks')},300)});})}}
+/* ================= Tierheim 2.0: einzelne Tiere, Transporte, Adoptionen, Zubehör ================= */
+const PNAMES={dog:['Luna','Rocky','Bella','Max','Nala','Oskar','Kira','Balu','Lucky','Sammy','Frida','Rex','Paula','Milo','Leo','Hope'],cat:['Minka','Tiger','Lilly','Felix','Simba','Mia','Kiki','Pünktchen','Socke','Garfield','Luna','Momo','Jinx','Nele'],rabbit:['Schnuffel','Flocke','Möhrchen','Pünktchen','Lotte','Klopfer','Wolke','Bounty','Hazel','Toffee'],gpig:['Krümel','Fritzi','Pepper','Erdnuss','Cookie','Muffin','Paprika','Lolli','Brownie'],bird:['Rio','Coco','Polly','Mango','Sunny','Bubu','Lemon','Pico','Jacky'],turtle:['Speedy','Kurt','Tortuga','Gustav','Matilda','Leonardo','Olga'],pony:['Blitz','Sternchen','Fanny','Caramel','Fuchur','Hanni','Pepita','Don'],pig:['Rosi','Babe','Trüffel','Ferkel','Wilma','Peppa','Schnitzel','Hamlet']};
+const ORIGINS=['Spanien','Rumänien','Griechenland','Italien','Ungarn','Portugal','Türkei','Thailand','Mexiko','Bulgarien','Kroatien','Polen','Marokko','Brasilien','Indien','Ägypten','Zypern','Serbien','der Schweiz','Deutschland','Österreich','Frankreich'];
+const FEE={dog:350,cat:250,rabbit:90,gpig:60,bird:160,turtle:120,pony:1500,pig:400};
+const ACC=[['🦮','Halsband',25],['🎽','Geschirr',45],['🪢','Leine',20],['🥣','Napf-Set',18],['🛏','Kuschelbett',40],['🧸','Spielzeug',12],['🧳','Transportbox',60],['🦴','Leckerli-Packung',8],['🐈','Kratzbaum',90],['🏠','Kleintier-Haus',35],['🧥','Hundemantel',38],['🪮','Bürste',15]];
+const PETCAP=30;
+function petsPop(){const PS=save.pets;PS.pop=PS.pop||{};for(let k=0;k<8;k++)if(PS.a[k]&&!PS.pop[k])PS.pop[k]=[];return PS.pop}
+function newAnimal(k,origin){const L=PNAMES[PETD[k].k]||['Tier'],d=save.day||0;const used=new Set(((save.pets.pop||{})[k]||[]).map(a=>a.n));const free=L.filter(x=>!used.has(x));let nn=free.length?pick(free):pick(L)+' '+(2+Math.floor(Math.random()*8));return{n:nn,o:origin||pick(ORIGINS),d,id:Math.random().toString(36).slice(2,8)}}
+function deliverPets(first){const PS=save.pets;if(!PS||!PS.b)return;const pop=petsPop();let n=0,cost=0;const from=new Set();
+  for(let k=0;k<8;k++){if(!PS.a[k])continue;const cnt=first?3:5+Math.floor(Math.random()*6);for(let i=0;i<cnt;i++){if(pop[k].length>=PETCAP)break;const fee=first?0:50;if(fee){const B=bank();if(B.giro>=fee){B.giro-=fee}else if(save.money>=fee){save.money-=fee}else break;cost+=fee}const o=pick(ORIGINS);from.add(o);pop[k].push(newAnimal(k,o));n++}}
+  if(cost>0)btx('🚐 Aufnahme '+n+' Tiere',-cost);PS.van=Date.now()+90000;PS.vanTxt=[...from].slice(0,4).join(', ');
+  if(n>0)toast('🚐 Tierschutz-Transporte: '+n+' Tiere aus '+PS.vanTxt+(from.size>4?' …':'')+' aufgenommen'+(cost?' (−'+fmt(cost)+' Aufnahme)':''),3600);persist()}
+setInterval(()=>{try{const PS=save.pets;if(!PS||!PS.b||!save.name)return;petsPop();const d=save.day||0;
+  if(PS.lastDel===undefined){PS.lastDel=d;if(!Object.values(PS.pop).some(a=>a.length))deliverPets(true);return}
+  if(d!==PS.lastDel){PS.lastDel=d;if(save.clock>=480&&save.clock<1320)deliverPets(false)}}catch(e){}},1500);
+/* Kunden adoptieren + kaufen Zubehör */
+let adoptT=8;
+const _updPets19=updPets;updPets=function(dt){_updPets19(dt);const PS=save.pets;if(!PS.b||!isDay())return;const pop=petsPop();adoptT-=dt;if(adoptT>0)return;adoptT=30+Math.random()*30;
+  const ks=[];for(let k=0;k<8;k++)if(PS.a[k]&&pop[k]&&pop[k].length)ks.push(k);if(!ks.length)return;const k=pick(ks),i=Math.floor(Math.random()*pop[k].length),A=pop[k].splice(i,1)[0];
+  const fee=FEE[PETD[k].k]||100;let acc=0;const bought=[];const nAcc=Math.floor(Math.random()*4);for(let j=0;j<nAcc;j++){const a=pick(ACC);acc+=a[2];bought.push(a[0])}
+  PS.cash+=(fee+acc)*(boostOn('x2')?2:1);PS.adoptDay=(PS.adoptDay||0)+1;PS.accDay=(PS.accDay||0)+acc;PS.log=PS.log||[];PS.log.unshift(A.n+' ('+PETD[k].a+') hat ein Zuhause gefunden'+(bought.length?' · Zubehör '+bought.join(''):''));if(PS.log.length>12)PS.log.length=12;
+  if(REG.t==='pets'){const e=ENC(k);floatTxt(e.x+e.w/2,e.y+30,'🏠 '+A.n+' adoptiert! +'+fmt(fee),'#fff3a0');if(acc)setTimeout(()=>floatTxt(PETR.x+820,PETR.y+PETR.h-120,'🛍 Zubehör +'+fmt(acc),'#d6ffe2'),600)}};
+const _eod19=endOfDay;endOfDay=function(){const PS=save.pets;const ad=PS&&PS.adoptDay||0,ac=PS&&PS.accDay||0;_eod19();if(PS){PS.adoptDay=0;PS.accDay=0}const list=document.getElementById('dList');if(list&&(ad||ac))list.insertAdjacentHTML('beforeend',`<div class="dr"><span>🐾 Adoptionen heute: ${ad} · Zubehör verkauft</span><b>+${fmt(ac)}</b></div>`)};
+/* Zeichnen: wartende Tiere, Schilder, Zubehör-Stand, Transporter */
+function extraPos(k,i){const e=ENC(k);return{x:e.x+50+((i*97+23)%(e.w-100)),y:e.y+80+((i*61+17)%(e.h-150))}}
+const _drawPets19=drawPets;drawPets=function(c,ents){_drawPets19(c,ents);const PS=save.pets;if(!PS.b)return;const pop=petsPop();
+  for(let k=0;k<8;k++){if(!PS.a[k])continue;const e=ENC(k),L=pop[k]||[];
+    c.fillStyle='rgba(255,255,255,.92)';rr(c,e.x+e.w/2-92,e.y+6,184,24,10);c.fill();c.fillStyle='#6b3d12';c.font=`700 12px ${FONT}`;c.textAlign='center';c.textBaseline='middle';c.fillText('🐾 '+L.length+' warten · antippen',e.x+e.w/2,e.y+18);
+    L.slice(0,6).forEach((A,i)=>{const p=extraPos(k,i);ents.push({y:p.y,f:()=>{const bob=Math.sin(time*2+i)*2;drawAnimal(c,PETD[k],p.x,p.y+bob,(i%2)?1:-1,time*0.6+i,false,0.72);c.fillStyle='#fff';c.font=`700 9px ${FONT}`;c.textAlign='center';c.fillText(A.n,p.x,p.y+14)}})})}
+  const sx=PETR.x+820,sy=PETR.y+PETR.h-110;ents.push({y:sy+30,f:()=>{softShadow(c,sx,sy+32,70,10,0.3);c.fillStyle='#7a4a24';rr(c,sx-70,sy-6,140,36,6);c.fill();c.fillStyle='#e9d7b8';rr(c,sx-66,sy-2,132,14,4);c.fill();c.fillStyle='#d63031';rr(c,sx-74,sy-46,148,20,6);c.fill();c.fillStyle='#fff';c.font=`800 11px ${FONT}`;c.textAlign='center';c.textBaseline='middle';c.fillText('🦮 TIERZUBEHÖR',sx,sy-36);
+    ['🦮','🎽','🧸','🦴','🧳'].forEach((e2,j)=>{c.font=`13px ${FONT}`;c.fillText(e2,sx-52+j*26,sy+5)})}});
+  if(PS.van&&Date.now()<PS.van){const t=(PS.van-Date.now())/1000,vx=PETR.x+PETR.w-260+Math.max(0,(t-80))*40,vy=PETR.y+PETR.h-60;ents.push({y:vy+20,f:()=>{softShadow(c,vx+60,vy+22,70,10,0.35);c.fillStyle='#f4f4f4';rr(c,vx,vy-40,130,56,8);c.fill();c.fillStyle='#e30613';c.fillRect(vx,vy-12,130,8);c.fillStyle='#9fc8e8';rr(c,vx+96,vy-34,28,20,4);c.fill();c.fillStyle='#222';c.beginPath();c.arc(vx+24,vy+18,9,0,7);c.arc(vx+104,vy+18,9,0,7);c.fill();c.fillStyle='#e30613';c.font=`800 9px ${FONT}`;c.textAlign='center';c.fillText('TIERSCHUTZ',vx+48,vy-24);c.fillText('🐾',vx+48,vy-2);label(c,'🚐 Transport aus '+(PS.vanTxt||'aller Welt'),vx+65,vy-56,10)}})}};
+/* Antippen: Gehege-Liste & Zubehör-Stand */
+function handleTapPetsX(wx,wy){if(REG.t!=='pets'||!save.pets.b)return false;const PS=save.pets,pop=petsPop();
+  for(let k=0;k<8;k++){if(!PS.a[k])continue;const e=ENC(k);if(Math.abs(wx-(e.x+e.w/2))<95&&Math.abs(wy-(e.y+18))<16){openEnc(k);return true}
+    const L=pop[k]||[];for(let i=0;i<Math.min(6,L.length);i++){const p=extraPos(k,i);if(dist(wx,wy,p.x,p.y-8)<22){openEnc(k,L[i].id);return true}}}
+  if(Math.abs(wx-(PETR.x+820))<80&&Math.abs(wy-(PETR.y+PETR.h-100))<50){openAccStand();return true}return false}
+const encOv=document.createElement('div');encOv.className='ov';encOv.id='encp';encOv.innerHTML='<div class="box"><h2 id="encT"></h2><div id="encB"></div></div>';document.body.appendChild(encOv);
+let encK=0;
+function openEnc(k,hl){encK=k;renderEnc(null,hl);encOv.classList.add('on')}
+function renderEnc(msg,hl){const k=encK,PS=save.pets,L=petsPop()[k]||[],fee=FEE[PETD[k].k]||100,S=PS.a[k];document.getElementById('encT').textContent='🐾 '+PETD[k].a+'-Gehege';
+  let h=(msg?`<div class="atmMsg">${msg}</div>`:'')+`<p class="fpnote">Täglich bringen Tierschutz-Transporte 5–10 neue Tiere (Aufnahme 50 pro Tier). Kunden adoptieren für ${fmt(fee)} Schutzgebühr und kaufen oft Zubehör dazu.</p>`;
+  h+=`<div class="slot"><div class="slh"><b>🏡 ${S.name||PETD[k].n}</b><span>Heim-Tier</span></div><small>Bleibt im Tierheim und begrüsst die Besucher</small><div class="slb"><button class="pb" data-rn="main">✏️ Umbenennen</button></div></div>`;
+  if(!L.length)h+='<p class="fpnote">Gerade wartet hier kein Tier – morgen früh kommt der nächste Transport.</p>';
+  L.forEach((A,i)=>{h+=`<div class="slot${A.id===hl?' hl':''}"><div class="slh"><b>${A.n}</b><span>${PETD[k].a}</span></div><small>Aus ${A.o} · seit ${Math.max(1,(save.day||0)-A.d+1)} Tag(en) im Heim</small><div class="slb"><button class="pb" data-rn="${i}">✏️ Name</button><button class="pb" data-ad="${i}" ${save.dog?'disabled':''}>🏠 Selbst adoptieren · ${fmt(fee)}</button></div></div>`});
+  if(save.dog)h+=`<p class="fpnote">Du hast schon ${save.dog.n} – du kannst nur ein eigenes Haustier haben.</p>`;
+  h+='<button class="btn s" id="encX">Schliessen</button>';const b=document.getElementById('encB');b.innerHTML=h;
+  b.querySelectorAll('[data-rn]').forEach(x=>x.onclick=()=>{const i=x.dataset.rn,slot=x.closest('.slot');const cur=i==='main'?(S.name||PETD[k].n):L[+i].n;slot.querySelector('.slb').innerHTML=`<input class="bkIn" maxlength="14" value="${cur}" style="margin:0;flex:1"><button class="pb">✓</button>`;const inp=slot.querySelector('input');inp.focus();slot.querySelector('.slb .pb').onclick=()=>{const v=inp.value.trim().slice(0,14);if(v){if(i==='main')S.name=v;else L[+i].n=v;persist()}renderEnc('✓ Name gespeichert')}});
+  b.querySelectorAll('[data-ad]').forEach(x=>x.onclick=()=>{const A=L[+x.dataset.ad];if(!A||save.dog)return;askConfirm(A.n+' adoptieren?','Schutzgebühr '+fmt(fee)+'. '+A.n+' kommt mit dir mit und wohnt in deinem Apartment.',fee,()=>{const idx=L.indexOf(A);if(idx>=0)L.splice(idx,1);save.pets.cash+=fee;save.dog={n:A.n,k:PETD[k].k,sp:k,o:A.o,hunger:90,love:85,home:false};DOG.x=P.x-30;DOG.y=P.y+8;persist();encOv.classList.remove('on');burst(P.x,P.y-30,30);toast('🏠 '+A.n+' gehört jetzt zu dir, '+nm()+'! Die Schutzgebühr geht an dein Tierheim.',3200)})});
+  document.getElementById('encX').onclick=()=>{encOv.classList.remove('on');playing=true}}
+function openAccStand(){const PS=save.pets;let h=`<p class="fpnote">Kunden kaufen hier bei der Adoption Zubehör. Heute verkauft: <b>${fmt(PS.accDay||0)}</b> · Adoptionen heute: <b>${PS.adoptDay||0}</b></p>`;
+  ACC.forEach(a=>{h+=`<div class="dr"><span>${a[0]} ${a[1]}</span><b>${fmt(a[2])}</b></div>`});
+  if(PS.log&&PS.log.length)h+='<h4 class="h4d">Zuletzt</h4>'+PS.log.slice(0,6).map(t=>`<div class="dr"><span>${t}</span></div>`).join('');
+  document.getElementById('encT').textContent='🦮 Tierzubehör';document.getElementById('encB').innerHTML=h+'<button class="btn s" id="encX">Schliessen</button>';document.getElementById('encX').onclick=()=>{encOv.classList.remove('on');playing=true};encOv.classList.add('on')}
+/* ================= Eigenes Haustier: aus dem Tierheim, nach Hause schicken ================= */
+dogDef=function(){const d=save.dog;if(d.k){const k=d.sp??PETD.findIndex(p=>p.k===d.k);const P0=PETD[k>=0?k:0];return{k:P0.k,c:P0.c,c2:P0.c2}}const B=BREEDS[d.b]||BREEDS[0];return{k:'dog',c:B[1],c2:B[2]}};
+const petSpecies=()=>{const d=save.dog;if(!d)return'';if(d.k){const k=d.sp??PETD.findIndex(p=>p.k===d.k);return PETD[k>=0?k:0].a}return(BREEDS[d.b]||BREEDS[0])[0]};
+const _dogStep19=dogStep;dogStep=function(dt){const d=save.dog;if(d&&d.home){DOG.x=HS.x+1060;DOG.y=HS.y+440;DOG.mv=false;DOG.idle=99;DOG.t+=dt;DOG.heart=Math.max(0,DOG.heart-dt);return}_dogStep19(dt)};
+const _drawDogW19=drawDogW;drawDogW=function(){const d=save.dog;if(d&&d.home&&REG.t!=='hs')return;return _drawDogW19()};
+const _handleTapDog19=handleTapDog;handleTapDog=function(wx,wy){const d=save.dog;if(d&&d.home&&REG.t!=='hs')return false;return _handleTapDog19(wx,wy)};
+const _bdHome=balDraw;balDraw=function(){if(save.dog&&save.dog.home&&!(BL&&BL.place!=='cs')){const keep=save.dog;save.dog=null;try{_bdHome()}finally{save.dog=keep}return}_bdHome()};
+renderDog=function(msg){const box=document.getElementById('dogBox'),d=save.dog;let h=msg?`<div class="atmMsg">${msg}</div>`:'';
+  if(!d){const PS=save.pets;h+='<p>Dein eigenes Haustier adoptierst du aus <b>deinem Tierheim</b> – für die Schutzgebühr.</p>';
+    if(!PS.b){h+='<p class="fpnote">Eröffne zuerst das Tierheim an der Plaza.</p>';box.innerHTML=h;return}
+    const pop=petsPop();let any=false;for(let k=0;k<8;k++){const L=pop[k]||[];if(!L.length)continue;any=true;h+=`<h4 class="h4d" style="color:#fff">${PETD[k].a} · ${fmt(FEE[PETD[k].k])}</h4>`;L.slice(0,5).forEach(A=>{h+=`<div class="dr"><span>${A.n}<small style="display:block;opacity:.7">aus ${A.o}</small></span><b>🐾</b></div>`})}
+    if(!any)h+='<p class="fpnote">Gerade wartet kein Tier. Morgen früh kommen neue Transporte.</p>';h+='<p class="fpnote">📍 Geh ins Tierheim und tippe auf das Schild „🐾 … warten“ über einem Gehege. Dort kannst du adoptieren.</p>';box.innerHTML=h;return}
+  h+=`<div class="needbox" style="color:#2b3a1f"><b>🐾 ${d.n}</b> · ${petSpecies()}${d.o?' · aus '+d.o:''}<div class="nbar"><span>Hunger</span><i><b style="width:${d.hunger}%"></b></i></div><div class="nbar"><span>Liebe</span><i><b style="width:${d.love}%"></b></i></div><p class="fpnote">${d.home?'🏠 Ist zu Hause im Körbchen (Hotel-Apartment). Hunger & Co. sind angehalten.':'🚶 Begleitet dich überall hin.'}</p></div>`+
+    (d.home?`<button class="btn" id="dCall">📣 Zu mir rufen</button>`:`<button class="btn" id="dHome">🏠 Nach Hause ins Körbchen schicken</button>`)+
+    `<button class="btn" id="dPet" ${d.home&&REG.t!=='hs'?'disabled':''}>🤗 Streicheln</button><button class="btn" id="dFeed" ${save.money<4||(d.home&&REG.t!=='hs')?'disabled':''}>🍖 Füttern · ${fmt(4)}</button><button class="btn s" id="dTrick" ${d.home?'disabled':''}>🐾 Trick</button><div class="slot"><small>Name ändern</small><div class="slb"><input id="dName" class="bkIn" maxlength="14" value="${d.n}" style="margin:0;flex:1"><button class="pb" id="dNameOk">✓</button></div></div>`;
+  box.innerHTML=h;const q=id=>document.getElementById(id);
+  if(q('dHome'))q('dHome').onclick=()=>{d.home=true;persist();toast('🏠 '+d.n+' läuft nach Hause ins Körbchen');renderDog('✓ '+d.n+' ist auf dem Weg nach Hause')};
+  if(q('dCall'))q('dCall').onclick=()=>{d.home=false;DOG.x=P.x-40;DOG.y=P.y+10;DOG.idle=0;persist();toast('📣 '+d.n+' kommt angerannt!');renderDog('✓ '+d.n+' ist wieder bei dir')};
+  q('dPet').onclick=()=>{d.love=Math.min(100,d.love+15);DOG.heart=1;snd(900,0.1,'sine',0.04);persist();renderDog()};
+  q('dFeed').onclick=()=>{if(save.money<4)return;save.money-=4;d.hunger=Math.min(100,d.hunger+35);DOG.heart=1;toast(d.n+' frisst genüsslich 🍖');persist();renderDog()};
+  q('dTrick').onclick=()=>{DOG.trick=1.2;d.love=Math.min(100,d.love+5);toast(d.n+' zeigt einen Trick! 🐾');persist()};
+  q('dNameOk').onclick=()=>{const v=q('dName').value.trim().slice(0,14);if(v){d.n=v;persist();renderDog('✓ Heisst jetzt '+v)}}};
+{const st=document.createElement('style');st.textContent='.slot.hl{border-color:#ffd23f;background:#fffbea}';document.head.appendChild(st)}
+TIPS.pets2=[['Neu im Tierheim: Jeden Morgen bringen Tierschutz-Transporte 5–10 Tiere pro Art (Aufnahme 50 pro Tier).',null],['Kunden adoptieren für eine Schutzgebühr und kaufen am Stand Tierzubehör – das Geld landet in der Tierheim-Kasse.',null],['Tippe auf das Schild „🐾 … warten“: Dort gibst du Namen und kannst selbst ein Tier adoptieren.',null]];
+setInterval(()=>{try{if(save&&!save.tipsOff&&REG.t==='pets'&&save.pets.b&&!(save.tipsSeen&&save.tipsSeen.pets2)&&!TIP&&playing&&!document.querySelector('.ov.on'))showTips('pets2')}catch(e){}},1600);
+
 /* ================= Start ================= */
 function start(d){
   if(d&&d.v===2&&d.z)save=d;
