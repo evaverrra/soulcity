@@ -98,7 +98,7 @@ button{font:inherit;cursor:pointer;border:0}
 <div class="ov on" id="menu">
   <h1>Gartenparadies</h1>
   <p>Gärten, Einkaufszentrum, Tierheim & Büro – ernten, verkaufen, Team führen</p>
-  <div id="play"><input id="pName" maxlength="16" placeholder="Dein Name" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:17px;font-weight:600;font-family:inherit;padding:12px 14px;border-radius:14px;border:2px solid #cfe3c2;margin-bottom:10px;text-align:center"><input id="pYear" type="number" inputmode="numeric" min="1900" max="2030" placeholder="Geburtsjahr (z. B. 1995)" autocomplete="off"><button class="btn" id="bPlay">Spielen</button><p id="verTag" style="text-align:center;color:#fff;opacity:.7;font-size:12px;margin:8px 0 0">Version 26 · Spiegel & Aussteigen</p></div>
+  <div id="play"><input id="pName" maxlength="16" placeholder="Dein Name" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:17px;font-weight:600;font-family:inherit;padding:12px 14px;border-radius:14px;border:2px solid #cfe3c2;margin-bottom:10px;text-align:center"><input id="pYear" type="number" inputmode="numeric" min="1900" max="2030" placeholder="Geburtsjahr (z. B. 1995)" autocomplete="off"><button class="btn" id="bPlay">Spielen</button><p id="verTag" style="text-align:center;color:#fff;opacity:.7;font-size:12px;margin:8px 0 0">Version 27 · Mein Auto</p></div>
   <h3>Deine Figur</h3>
   <div id="avRow"><div id="avs"><button class="av" data-a="m"><canvas width="144" height="144"></canvas><span>Mann</span></button><button class="av" data-a="f"><canvas width="144" height="144"></canvas><span>Frau</span></button></div></div>
   <h3>Gebiete – tippen zum Hinreisen</h3>
@@ -1445,7 +1445,7 @@ function updAlways(dt){
 /* ---------- Tippen in der Welt ---------- */
 function handleTap(sx,sy){
   if(!playing)return;const wx=cam.x+(sx-W/2)/S,wy=cam.y+(sy-H/2)/S;
-  if(handleTapRoute(wx,wy)||handleTapPetsX(wx,wy)||handleTapATM(wx,wy)||handleTapG(wx,wy)||handleTapDog(wx,wy)||handleTap2(wx,wy)||handleTap3(wx,wy)||handleTap5(wx,wy)||handleTap4(wx,wy))return;
+  if(handleTapCar(wx,wy)||handleTapRoute(wx,wy)||handleTapPetsX(wx,wy)||handleTapATM(wx,wy)||handleTapG(wx,wy)||handleTapDog(wx,wy)||handleTap2(wx,wy)||handleTap3(wx,wy)||handleTap5(wx,wy)||handleTap4(wx,wy))return;
   if(REG.t==='zone'&&isOpen(REG.i)){const z=Z[REG.i],wp=WCZ(z),tx=z.ox+wp[0],ty=z.oy+wp[1];if(dist(wx,wy,tx,ty-30)<40){if(dist(P.x,P.y,tx,ty)>170){toast('Geh näher zur Toilette');return}const d=wcClean(z,'p');if(d.length)toast('Toilette '+d.join(' und ')+' ✓');else if(!supOn()||(have('soap')>0&&have('tp')>0))toast('Die Toilette ist sauber und voll');return}}
   if(REG.t==='mall'){const f=REG.f,bx=MX+222,by=mfy(f)+150;
     if(dist(wx,wy,bx,by)<40){if(dist(P.x,P.y,bx,by+60)>240){toast('Geh näher zum Aufzug');return}callLift(f);return}
@@ -3719,6 +3719,30 @@ const _dExit22=document.getElementById('dExit').onclick;document.getElementById(
   if(D&&D.spd<=3&&(!D.dest)){return _dExit22.apply(this,arguments)}return _dExit22.apply(this,arguments)};
 const _dgc22=drawGCar;drawGCar=function(c){if(save.parked)return;_dgc22(c)};
 const _htg22=handleTapG;handleTapG=function(wx,wy){if(save.parked&&REG.t==='zone'&&REG.i===0&&dist(wx,wy,GCAR.x,GCAR.y)<50){toast('Dein Auto steht noch an der Stadtstrasse, wo du ausgestiegen bist (Karte → Unterwegs)',3000);return true}return _htg22(wx,wy)};
+
+/* ================= Auto bleibt dort, wo du ausgestiegen bist ================= */
+const DESTCAR={hotel:()=>({x:HL.x+170,y:HL.y+HL.h-90,n:'Grand Hotel · Vorfahrt'}),street:()=>({x:1230,y:STR.y+345,n:'Innenstadt · Hauptstrasse'}),mall:()=>({x:420,y:PLZ.y+520,n:'Vorplatz · Einkaufszentrum'}),garden:()=>({k:'garden',x:GCAR.x,y:GCAR.y,n:'Tulpenfeld'}),pets:()=>({x:310,y:PLZ.y+520,n:'Vorplatz · Tierheim'}),office:()=>(save.office&&plazaOpen()?{x:690,y:PLZ.y+520,n:'Vorplatz · Büro'}:{k:'garden',x:GCAR.x,y:GCAR.y,n:'Tulpenfeld'}),gg:()=>({x:GG.x+600,y:GG.y+335,n:'Grachtengasse'})};
+const CARFEE=150;
+function carWhere(){const C=save.car;if(save.parked||(C&&C.k==='route'))return'Stadtstrasse (unterwegs ausgestiegen)';if(!C||C.k==='garden')return'Tulpenfeld (Parkplatz beim Büro)';return C.n||'Unbekannt'}
+const _dExit23=document.getElementById('dExit').onclick;document.getElementById('dExit').onclick=function(){const D=DR;const arrived=D&&D.dest&&D.pos>=D.len&&D.spd<=3,d=D&&D.dest&&D.dest[0];const r=_dExit23.apply(this,arguments);
+  if(!DR&&D){if(arrived&&DESTCAR[d]){const s=DESTCAR[d]();save.car=Object.assign({k:s.k||'dest'},s);save.parked=null;persist()}else if(save.parked){save.car={k:'route',n:'Stadtstrasse'};persist()}}return r};
+function drawCarTop(c,x,y,lbl){softShadow(c,x,y+20,40,10,0.35);c.fillStyle='#d94a4a';rr(c,x-26,y-40,52,84,14);c.fill();c.fillStyle='#b83a3a';rr(c,x-26,y-8,52,6,2);c.fill();c.fillStyle='#bfe3ff';rr(c,x-20,y-30,40,18,6);c.fill();rr(c,x-20,y+18,40,14,5);c.fill();c.fillStyle='#222';[[-29,-26],[23,-26],[-29,20],[23,20]].forEach(([a,b])=>{rr(c,x+a,y+b,6,16,3);c.fill()});ell(c,x-15,y-40,5,3,'#fff6c2');ell(c,x+15,y-40,5,3,'#fff6c2');label(c,lbl,x,y-56,11)}
+const _render23=render;render=function(){_render23();const C=save.car;if(!C||C.k==='garden'||C.k==='route'||save.parked)return;const r=region(C.x,C.y);if(r.t!==REG.t||(r.t==='mall'&&r.f!==REG.f))return;if(Math.abs(C.x-cam.x)>W/S||Math.abs(C.y-cam.y)>H/S)return;cx.setTransform(DPR*S,0,0,DPR*S,DPR*(W/2-cam.x*S),DPR*(H/2-cam.y*S));drawCarTop(cx,C.x,C.y,'🚗 Dein Auto · antippen')};
+function handleTapCar(wx,wy){const C=save.car;if(!C||C.k==='garden'||C.k==='route'||save.parked)return false;const r=region(C.x,C.y);if(r.t!==REG.t)return false;if(dist(wx,wy,C.x,C.y)>50)return false;if(dist(P.x,P.y,C.x,C.y)>220){toast('Geh näher zu deinem Auto');return true}openDrive();return true}
+{const _dg=drawGCar;drawGCar=function(c){if(save.car&&save.car.k!=='garden')return;_dg(c)}}
+{const _ht=handleTapG;handleTapG=function(wx,wy){if(save.car&&save.car.k!=='garden'&&REG.t==='zone'&&REG.i===0&&dist(wx,wy,GCAR.x,GCAR.y)<50){toast('Dein Auto steht: '+carWhere()+'. Mit der App 🚗 Mein Auto holst du es her.',3200);return true}return _ht(wx,wy)}}
+/* App „Mein Auto“ */
+{const hb=document.querySelector('[data-app2="phBank"]');if(hb)hb.insertAdjacentHTML('afterend','<button class="app" data-app2="phCar"><i style="background:linear-gradient(135deg,#d94a4a,#7a1f1f)">🚗</i>Mein Auto</button>');
+ const pg=document.getElementById('phStyle');if(pg)pg.insertAdjacentHTML('afterend','<div class="phpage" id="phCar"><button class="pback" data-back>‹ Zurück</button><h2>🚗 Mein Auto</h2><div id="carBox"></div></div>');
+ const nb=document.querySelector('[data-app2="phCar"]');if(nb)nb.onclick=()=>phonePage('phCar');const bk=document.querySelector('#phCar [data-back]');if(bk)bk.onclick=()=>phonePage('phHome')}
+const carOK=()=>REG.t==='plaza'||REG.t==='street'||REG.t==='gg'||REG.t==='route'||REG.t==='hl'||(REG.t==='zone'&&REG.i<8);
+function renderCar(msg){const box=document.getElementById('carBox');const here=REG.t==='route'?'Stadtstrasse':regName();
+  let h=(msg?`<div class="atmMsg">${msg}</div>`:'')+`<div class="bkCard g"><small>Dein Auto steht hier</small><b style="font-size:17px">📍 ${carWhere()}</b></div><div class="bkCard c"><small>Du bist gerade</small><b style="font-size:17px">${here}</b></div>`;
+  h+=carOK()?`<button class="btn" id="carBring">🚚 Auto zu mir bringen · ${fmt(CARFEE)}</button><p class="fpnote" style="color:#fff">Ein Fahrdienst stellt dein Auto direkt neben dich. Bezahlt wird mit ${save.payPref==='cash'?'💵 Bargeld':'💳 Karte'} (umstellen am Büro-PC).</p>`:`<p class="fpnote" style="color:#fff">Hierher kann kein Auto gebracht werden – geh nach draussen (Garten, Plaza, Strasse, Grachtengasse oder Hotel-Lobby).</p>`;
+  box.innerHTML=h;const b=document.getElementById('carBring');if(b)b.onclick=()=>{if(!pay(CARFEE,'Auto-Fahrdienst'))return;const x=P.x+60,y=P.y+10;if(REG.t==='zone'&&REG.i===0&&dist(P.x,P.y,GCAR.x,GCAR.y)<260)save.car={k:'garden',x:GCAR.x,y:GCAR.y,n:'Tulpenfeld'};else if(REG.t==='route'){save.car={k:'here',x,y:RT.y+478,n:'Stadtstrasse'}}else save.car={k:'here',x,y,n:regName()};save.parked=null;persist();snd(500,0.2,'triangle',0.05);toast('🚚 Dein Auto steht jetzt neben dir!',2600);renderCar('✓ Auto gebracht')}}
+const _rpp23=renderPhonePage;renderPhonePage=function(id){if(id==='phCar'){renderCar();return}_rpp23(id)};
+/* Mini-Karte: Auto anzeigen */
+{const _mp=miniPoints;miniPoints=function(){const p=_mp();const C=save.car;if(C&&C.k!=='garden'&&C.k!=='route'&&!save.parked)p.push(['🚗',C.x,C.y,'Auto']);return p}}
 
 /* ================= Start ================= */
 function start(d){
