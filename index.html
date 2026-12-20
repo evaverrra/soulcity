@@ -98,7 +98,7 @@ button{font:inherit;cursor:pointer;border:0}
 <div class="ov on" id="menu">
   <h1>Gartenparadies</h1>
   <p>Gärten, Einkaufszentrum, Tierheim & Büro – ernten, verkaufen, Team führen</p>
-  <div id="play"><input id="pName" maxlength="16" placeholder="Dein Name" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:17px;font-weight:600;font-family:inherit;padding:12px 14px;border-radius:14px;border:2px solid #cfe3c2;margin-bottom:10px;text-align:center"><input id="pYear" type="number" inputmode="numeric" min="1900" max="2030" placeholder="Geburtsjahr (z. B. 1995)" autocomplete="off"><button class="btn" id="bPlay">Spielen</button><p id="verTag" style="text-align:center;color:#fff;opacity:.7;font-size:12px;margin:8px 0 0">Version 46 · Curtain Bangs, Brauen & Wasserspender</p></div>
+  <div id="play"><input id="pName" maxlength="16" placeholder="Dein Name" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:17px;font-weight:600;font-family:inherit;padding:12px 14px;border-radius:14px;border:2px solid #cfe3c2;margin-bottom:10px;text-align:center"><input id="pYear" type="number" inputmode="numeric" min="1900" max="2030" placeholder="Geburtsjahr (z. B. 1995)" autocomplete="off"><button class="btn" id="bPlay">Spielen</button><p id="verTag" style="text-align:center;color:#fff;opacity:.7;font-size:12px;margin:8px 0 0">Version 47 · Schöne Curtain Bangs</p></div>
   <h3>Deine Figur</h3>
   <div id="avRow"><div id="avs"><button class="av" data-a="m"><canvas width="144" height="144"></canvas><span>Mann</span></button><button class="av" data-a="f"><canvas width="144" height="144"></canvas><span>Frau</span></button></div></div>
   <h3>Gebiete – tippen zum Hinreisen</h3>
@@ -4362,7 +4362,7 @@ function wrapTxt(c,t,maxW){const w=t.split(' '),L=[];let cur='';for(const x of w
 /* ================= Haar-Ebenen: Locken über den Schultern (vorne) ================= */
 function hairDrape(c,L,hx,hy,dir){const hs=L.hs||'kurz',hc=L.hair,B=shade(hc,-0.04),HLc=shade(hc,0.18);
   const lock=(sd,len,w,wav)=>{const x0=hx+sd*6.1,x1=hx+sd*6.9;c.fillStyle=B;c.beginPath();c.moveTo(x0-w/2,hy+1);
-    const n=8;for(let k=0;k<=n;k++){const t=k/n,xx=x0+(x1-x0)*t+(wav?Math.sin(t*9+sd)*wav:0)+w/2*(1-t*0.5);c.lineTo(xx,hy+1+len*t)}
+    const n=20;for(let k=0;k<=n;k++){const t=k/n,xx=x0+(x1-x0)*t+(wav?Math.sin(t*9+sd)*wav:0)+w/2*(1-t*0.5);c.lineTo(xx,hy+1+len*t)}
     for(let k=n;k>=0;k--){const t=k/n,xx=x0+(x1-x0)*t+(wav?Math.sin(t*9+sd)*wav:0)-w/2*(1-t*0.5);c.lineTo(xx,hy+1+len*t)}c.closePath();c.fill();
     c.strokeStyle=HLc;c.lineWidth=0.35;c.beginPath();for(let k=0;k<=n;k++){const t=k/n,xx=x0+(x1-x0)*t+(wav?Math.sin(t*9+sd)*wav:0)+sd*0.3;k?c.lineTo(xx,hy+2+len*0.9*t):c.moveTo(xx,hy+2)}c.stroke()};
   const curls=(sd,len)=>{for(let k=0;k*2.6<len;k++)ell(c,hx+sd*(6.3+(k%2)*0.7),hy+2+k*2.6,1.7,1.7,k%2?B:shade(hc,0.06))};
@@ -4460,9 +4460,9 @@ anNote=function(){const U=useSt();if(!U.d)return'<p class="fpnote">📊 Noch kei
 /* ================= Gesichtsstil wählbar (Klassisch = wie vorher) + Brauen-Form & -Farbe ================= */
 const BROWS={natur:[-3.6,0.5,0.9],gerade:[-3.05,0.55,0.9],bogen:[-4.1,0.45,0.8],duenn:[-3.6,0.24,0.45],buschig:[-3.7,0.95,1.35]};
 function browCol(M,hc){return M.brc||shade(hc,hc>'#c'?-0.45:-0.2)}
-function drawBrowsNew(c,ex,hy,es,out,M,hc){const sh=BROWS[M.brs||'natur'],py=sh[0],th=sh[1]*(M.br==='bold'?1.5:M.br==='lami'?1.25:1);c.fillStyle=browCol(M,hc);c.beginPath();c.moveTo(ex-out*1.55*es,hy-2.45);c.quadraticCurveTo(ex+out*0.25,hy+py,ex+out*1.95*es,hy-2.95);c.lineTo(ex+out*1.95*es,hy-2.8);c.quadraticCurveTo(ex+out*0.3,hy+py+th,ex-out*1.55*es,hy-2.45+th*1.2);c.closePath();c.fill();
+function drawBrowsNew(c,ex,hy,es,out,M,hc){const sh=BROWS[M.brs||'natur'],py=sh[0],th=sh[1]*(M.brs==='duenn'?1:M.br==='bold'?1.25:M.br==='lami'?1.12:1);c.fillStyle=browCol(M,hc);c.beginPath();c.moveTo(ex-out*1.55*es,hy-2.45);c.quadraticCurveTo(ex+out*0.25,hy+py,ex+out*1.95*es,hy-2.95);c.lineTo(ex+out*1.95*es,hy-2.8);c.quadraticCurveTo(ex+out*0.3,hy+py+th,ex-out*1.55*es,hy-2.45+th*1.2);c.closePath();c.fill();
   if(M.brs==='buschig'){c.strokeStyle=browCol(M,hc);c.lineWidth=0.12;for(let k=0;k<8;k++){const t=k/7,bx=ex+out*(-1.4+3.2*t)*es,by0=hy-2.6-Math.sin(t*Math.PI*0.85)*1;c.beginPath();c.moveTo(bx,by0+0.3);c.lineTo(bx+out*0.25,by0-0.5);c.stroke()}}}
-function drawBrowsOld(c,ex,hy,es,M,hc){const sh=BROWS[M.brs||'natur'];c.strokeStyle=M.brc||(M.br?'#3a2a1e':shade(hc,-0.2));c.lineWidth=sh[2]*(M.br==='bold'?1.45:M.br==='lami'?1.2:1);c.lineCap='round';c.beginPath();c.moveTo(ex-1.5*es,hy-2.6);c.quadraticCurveTo(ex,hy+(M.brs==='gerade'?-2.75:M.brs==='bogen'?-3.9:-3.4),ex+1.6*es,hy-2.7);c.stroke()}
+function drawBrowsOld(c,ex,hy,es,M,hc){const sh=BROWS[M.brs||'natur'];c.strokeStyle=M.brc||(M.br?'#3a2a1e':shade(hc,-0.2));c.lineWidth=sh[2]*(M.brs==='duenn'?1:M.br==='bold'?1.2:M.br==='lami'?1.1:1);c.lineCap='round';c.beginPath();c.moveTo(ex-1.5*es,hy-2.6);c.quadraticCurveTo(ex,hy+(M.brs==='gerade'?-2.75:M.brs==='bogen'?-3.9:-3.4),ex+1.6*es,hy-2.7);c.stroke()}
 function drawFaceOld(c,hx,hy,dir,L,sk,hc,fem){const M=L.mu||{};
   const fg=c.createRadialGradient(hx+dir*1.5,hy-2,1,hx,hy,8.5);fg.addColorStop(0,shade(sk,0.12));fg.addColorStop(1,shade(sk,-0.12));c.fillStyle=fg;c.beginPath();c.ellipse(hx,hy,6.2,7.3,0,0,7);c.fill();
   c.fillStyle=shade(sk,-0.1);c.beginPath();c.ellipse(hx+dir*0.5,hy+5.2,3.6,1.6,0,0,Math.PI);c.fill();
@@ -4498,6 +4498,20 @@ function drawCooler(c,cx,by,s,lab){c.save();c.translate(cx,by);c.scale(s,s);soft
   c.fillStyle='rgba(255,255,255,.45)';rr(c,-11,-108,3,24,1.5);c.fill();c.restore();
   c.strokeStyle='rgba(40,90,140,.35)';c.lineWidth=0.7;c.beginPath();c.moveTo(-15,-86);c.lineTo(-15,-104);c.quadraticCurveTo(-15,-112,0,-112);c.quadraticCurveTo(15,-112,15,-104);c.lineTo(15,-86);c.stroke();
   c.restore();if(lab)label(c,lab,cx,by-118*s,11)}
+
+/* ================= Curtain Bangs 2.0 (schön gestylt) + weichere Wellen ================= */
+curtainBangs=function(c,hx,hy,hc,hg){const top=shade(hc,0.22),mid=hc,dk=shade(hc,-0.28);
+  for(const sd of[-1,1]){const P=(x,y)=>[hx+sd*x,hy+y];
+    const g=c.createLinearGradient(0,hy-8,0,hy+3);g.addColorStop(0,top);g.addColorStop(0.45,mid);g.addColorStop(1,shade(hc,-0.08));c.fillStyle=g;
+    c.beginPath();let p=P(0.25,-7.3);c.moveTo(...p);
+    c.quadraticCurveTo(...P(0.55,-4.9),...P(2.1,-3.95));c.quadraticCurveTo(...P(4.3,-3.1),...P(5.15,0.2));c.quadraticCurveTo(...P(5.45,2.2),...P(6.35,3.2));
+    c.quadraticCurveTo(...P(7.25,2.6),...P(7.05,0.4));c.quadraticCurveTo(...P(7.4,-4.6),...P(5.6,-6.9));c.quadraticCurveTo(...P(3.4,-8.6),...P(0.25,-7.3));c.closePath();c.fill();
+    c.save();c.clip();c.lineCap='round';
+    c.strokeStyle=dk;c.globalAlpha=0.35;c.lineWidth=0.28;for(const o of[0.9,2.0,3.2]){c.beginPath();c.moveTo(...P(0.4+o*0.4,-7.6));c.quadraticCurveTo(...P(1.2+o*0.9,-3.6+o*0.15),...P(4.6+o*0.55,1.6+o*0.4));c.stroke()}
+    c.strokeStyle='#fff';c.globalAlpha=0.16;c.lineWidth=0.5;c.beginPath();c.moveTo(...P(1.4,-7.4));c.quadraticCurveTo(...P(2.4,-5.4),...P(4.4,-3.8));c.stroke();c.globalAlpha=1;c.restore();
+    c.strokeStyle=shade(hc,-0.2);c.lineWidth=0.25;c.globalAlpha=0.6;c.beginPath();c.moveTo(...P(2.1,-3.95));c.quadraticCurveTo(...P(4.3,-3.1),...P(5.15,0.2));c.stroke();c.globalAlpha=1;
+    }};
+{const _hb=HB2;HB2=function(c,hs,hx,hy,dir,hc){if(hs==='wellen'){const B=shade(hc,-0.12);c.fillStyle=B;c.beginPath();c.moveTo(hx-7.2,hy-3);const L2=17,pts=[];for(let i=0;i<=8;i++)pts.push([hx-7.6-dir*1.1+Math.sin(i*1.2)*1.3,hy-2+i*L2/8]);c.lineTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length-1;i++){const mx=(pts[i][0]+pts[i+1][0])/2,my=(pts[i][1]+pts[i+1][1])/2;c.quadraticCurveTo(pts[i][0],pts[i][1],mx,my)}c.lineTo(hx-dir*1.1,hy+L2+0.5);const q=[];for(let i=8;i>=0;i--)q.push([hx+7.2-dir*1.1+Math.sin(i*1.2+1.1)*1.3,hy-2+i*L2/8]);c.lineTo(q[0][0],q[0][1]);for(let i=1;i<q.length-1;i++){const mx=(q[i][0]+q[i+1][0])/2,my=(q[i][1]+q[i+1][1])/2;c.quadraticCurveTo(q[i][0],q[i][1],mx,my)}c.lineTo(hx+7.2,hy-3);c.closePath();c.fill();return true}return _hb(c,hs,hx,hy,dir,hc)}}
 
 /* ================= Start ================= */
 function start(d){
