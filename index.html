@@ -98,7 +98,7 @@ button{font:inherit;cursor:pointer;border:0}
 <div class="ov on" id="menu">
   <h1>Gartenparadies</h1>
   <p>Gärten, Einkaufszentrum, Tierheim & Büro – ernten, verkaufen, Team führen</p>
-  <div id="play"><input id="pName" maxlength="16" placeholder="Dein Name" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:17px;font-weight:600;font-family:inherit;padding:12px 14px;border-radius:14px;border:2px solid #cfe3c2;margin-bottom:10px;text-align:center"><input id="pYear" type="number" inputmode="numeric" min="1900" max="2030" placeholder="Geburtsjahr (z. B. 1995)" autocomplete="off"><button class="btn" id="bPlay">Spielen</button><p id="verTag" style="text-align:center;color:#fff;opacity:.7;font-size:12px;margin:8px 0 0">Version 35 · Zimmer 707 & Nachtwäsche</p></div>
+  <div id="play"><input id="pName" maxlength="16" placeholder="Dein Name" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:17px;font-weight:600;font-family:inherit;padding:12px 14px;border-radius:14px;border:2px solid #cfe3c2;margin-bottom:10px;text-align:center"><input id="pYear" type="number" inputmode="numeric" min="1900" max="2030" placeholder="Geburtsjahr (z. B. 1995)" autocomplete="off"><button class="btn" id="bPlay">Spielen</button><p id="verTag" style="text-align:center;color:#fff;opacity:.7;font-size:12px;margin:8px 0 0">Version 36 · Herzklopfen</p></div>
   <h3>Deine Figur</h3>
   <div id="avRow"><div id="avs"><button class="av" data-a="m"><canvas width="144" height="144"></canvas><span>Mann</span></button><button class="av" data-a="f"><canvas width="144" height="144"></canvas><span>Frau</span></button></div></div>
   <h3>Gebiete – tippen zum Hinreisen</h3>
@@ -4109,6 +4109,69 @@ function enter707(){const S=r7();const go=()=>{teleport(R7.x+120,R7.y+250);toast
     else if(k==='sekt'){if(!pay(30,'Champagner'))return true;if(save.me)save.me.thirst=Math.min(100,(save.me.thirst||0)+30);snd(1300,0.08,'triangle',0.05);toast('🥂 Prost!')}
     persist();return true}}}
   return _h(wx,wy)}}
+
+/* ================= Herzklopfen: Kennenlernen, Dates, Zimmer 707 (zensiert) ================= */
+const HKN={f:['Lea','Sofia','Mila','Nora','Elena','Jana','Lara','Zoe','Amira','Chiara','Noemi','Lina'],m:['Luca','Noah','Leon','Elias','Jonas','Matteo','David','Samuel','Gabriel','Nico','Levin','Yanis']};
+const HKHOB=['Kochen','Wandern','Musik','Kino','Tanzen','Gaming','Reisen','Fotografie','Yoga','Fussball','Kunst','Bücher','Velo','Kaffee','Mode','Tiere'];
+const HKCHAT=[['👋 Hey, wie geht’s dir?',[8,14]],['😊 Du hast ein schönes Lächeln',[10,18]],['🍝 Was ist dein Lieblingsessen?',[6,12]],['🎶 Welche Musik hörst du gerade?',[6,12]],['😂 Erzähl mir einen Witz!',[4,16]]];
+function hk(){const H=save.hk=save.hk||{want:'alle',list:[],day:-1,guest:null,scene:null};return H}
+function hkRand(seed){let x=Math.sin(seed)*10000;return x-Math.floor(x)}
+function hkGen(seed){const r=k=>hkRand(seed*13.7+k);const g=r(1)<0.5?'f':'m',names=HKN[g],LK=LOOKS;const hsF=['lang','wellen','bob','pferd','dutt','zopf'],hsM=['kurz','buzz','locken','undercut','seite','afro'];
+  const look={hs:(g==='f'?hsF:hsM)[Math.floor(r(2)*6)],hair:LK.hair[Math.floor(r(3)*LK.hair.length)],skin:LK.skin[Math.floor(r(4)*LK.skin.length)],shirt:LK.shirt[Math.floor(r(5)*LK.shirt.length)],pants:LK.pants[Math.floor(r(6)*LK.pants.length)],top:g==='f'?['bluse','kleid','tshirt','pulli'][Math.floor(r(7)*4)]:['hemd','polo','tshirt','jacke'][Math.floor(r(7)*4)],bot:g==='f'?['jeans','rock','hosenrock'][Math.floor(r(8)*3)]:['jeans','hose'][Math.floor(r(8)*2)],shoe:g==='f'?'weiss':'sneaker',acc:'none',own:{},fem:g==='f'};
+  return{id:seed,g,n:names[Math.floor(r(9)*names.length)],age:21+Math.floor(r(10)*20),hob:[HKHOB[Math.floor(r(11)*16)],HKHOB[Math.floor(r(12)*16)]].filter((v,i,a)=>a.indexOf(v)===i),look,aff:0,match:false,dates:0}}
+function hkDeck(){const H=hk();const d=Math.floor(save.day||0);if(H.day!==d||!H.deck){H.day=d;H.deck=[];let s=d*97+7;while(H.deck.length<6){s++;const p=hkGen(s);if(H.want==='alle'||H.want===p.g)if(!H.list.some(x=>x.id===p.id))H.deck.push(p)}}return H.deck}
+/* --- Handy-App --- */
+{const hb=document.querySelector('[data-app2="phCar"]');if(hb)hb.insertAdjacentHTML('afterend','<button class="app" data-app2="phHk"><i style="background:linear-gradient(135deg,#ff6b8b,#c8102e)">💞</i>Herzklopfen</button>');
+ const pg=document.getElementById('phCar');if(pg)pg.insertAdjacentHTML('afterend','<div class="phpage" id="phHk"><button class="pback" data-back>‹ Zurück</button><h2>💞 Herzklopfen</h2><div id="hkBox"></div></div>');
+ const nb=document.querySelector('[data-app2="phHk"]');if(nb)nb.onclick=()=>{if(!isAdult()){toast('🔞 Herzklopfen ist erst ab 18');return}phonePage('phHk')};const bk=document.querySelector('#phHk [data-back]');if(bk)bk.onclick=()=>phonePage('phHome')}
+{const st=document.createElement('style');st.textContent='.hkc{background:rgba(255,255,255,.12);border-radius:16px;padding:10px;margin:8px 0;display:flex;gap:10px;align-items:center}.hkc canvas{position:static!important;display:block;width:64px;height:76px;border-radius:12px;background:#ffe3ea;flex:0 0 64px}.hkc b{font-size:15px}.hkc .hkt{flex:1;font-size:12px;line-height:1.35}.hkbar{height:6px;border-radius:3px;background:rgba(255,255,255,.2);margin-top:4px}.hkbar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#ff6b8b,#ffd166)}.hkbtns{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.hkbtns button{flex:1 1 auto;border:0;border-radius:10px;padding:6px 8px;font:600 12px inherit;font-family:inherit;background:#fff;color:#7a1f3d}.hkbtns button:disabled{opacity:.45}.hkseg{display:flex;gap:6px;margin:6px 0}.hkseg button{flex:1;border:0;border-radius:10px;padding:7px;font:700 12px inherit;font-family:inherit;background:rgba(255,255,255,.2);color:#fff}.hkseg button.cur{background:#fff;color:#c8102e}';document.head.appendChild(st)}
+let hkTab='entdecken',hkMsg='';
+function hkCard(p,btns){return `<div class="hkc"><canvas width="128" height="152" data-hkcv="${p.id}"></canvas><div class="hkt"><b>${p.n}, ${p.age}</b><br>♥ ${p.hob.join(' · ')}${p.match?`<div class="hkbar"><i style="width:${Math.min(100,p.aff)}%"></i></div><small>Sympathie ${Math.round(p.aff)} %</small>`:''}<div class="hkbtns">${btns}</div></div></div>`}
+function renderHk(){const H=hk(),box=document.getElementById('hkBox');if(!box)return;
+  let h=(hkMsg?`<div class="atmMsg">${hkMsg}</div>`:'')+`<div class="hkseg"><button class="${hkTab==='entdecken'?'cur':''}" data-hkt="entdecken">🔥 Entdecken</button><button class="${hkTab==='matches'?'cur':''}" data-hkt="matches">💬 Matches (${H.list.length})</button></div>`;
+  if(hkTab==='entdecken'){h+=`<div class="hkseg"><button class="${H.want==='f'?'cur':''}" data-hkw="f">Frauen</button><button class="${H.want==='m'?'cur':''}" data-hkw="m">Männer</button><button class="${H.want==='alle'?'cur':''}" data-hkw="alle">Alle</button></div>`;
+    const D=hkDeck();h+=D.length?D.map((p,i)=>hkCard(p,`<button data-hkno="${i}">✕ Weiter</button><button data-hkyes="${i}">💗 Gefällt mir</button>`)).join(''):'<p class="fpnote" style="color:#fff">Für heute keine neuen Profile – morgen gibt’s neue 💞</p>'}
+  else{if(!H.list.length)h+='<p class="fpnote" style="color:#fff">Noch keine Matches. Like jemanden unter „Entdecken“.</p>';
+    h+=H.list.map((p,i)=>{const g=H.guest===p.id;return hkCard(p,`<button data-hkchat="${i}">💬 Schreiben</button><button data-hkdate="${i}" ${canPay(40)?'':'disabled'}>🍷 Date (40)</button><button data-hkinv="${i}" ${p.aff>=50&&!g?'':'disabled'}>🏨 Zimmer 707${p.aff<50?' (ab 50 %)':''}</button>${g?'<small>✓ wartet in Zimmer 707</small>':''}<button data-hkdel="${i}">🗑</button>`)}).join('')}
+  if(box.dataset.h===h)return;box.dataset.h=h;box.innerHTML=h;
+  box.querySelectorAll('[data-hkcv]').forEach(cv=>{const id=+cv.dataset.hkcv,p=H.list.find(x=>x.id===id)||hkDeck().find(x=>x.id===id);if(!p)return;const c=cv.getContext('2d');c.setTransform(2.25,0,0,2.25,64-25*2.25,150-62*2.25);drawSim(c,25,62,0,false,1,p.look)});
+  const q=s=>box.querySelectorAll(s),re=()=>{box.dataset.h='';renderHk()};
+  q('[data-hkt]').forEach(b=>b.onclick=()=>{hkTab=b.dataset.hkt;hkMsg='';re()});
+  q('[data-hkw]').forEach(b=>b.onclick=()=>{H.want=b.dataset.hkw;H.deck=null;persist();re()});
+  q('[data-hkno]').forEach(b=>b.onclick=()=>{hkDeck().splice(+b.dataset.hkno,1);re()});
+  q('[data-hkyes]').forEach(b=>b.onclick=()=>{const D=hkDeck(),p=D.splice(+b.dataset.hkyes,1)[0];if(Math.random()<0.65){p.match=true;p.aff=10;H.list.push(p);hkMsg='💞 It’s a Match mit '+p.n+'!';snd(880,0.1,'sine',0.06);snd(1320,0.14,'sine',0.05)}else hkMsg=p.n+' hat (noch) nicht zurückgeliket.';persist();re()});
+  q('[data-hkchat]').forEach(b=>b.onclick=()=>{const p=H.list[+b.dataset.hkchat],m=HKCHAT[Math.floor(Math.random()*HKCHAT.length)],up=m[1][0]+Math.random()*(m[1][1]-m[1][0]);const today=Math.floor(save.day||0);p.ct=p.ct&&p.ct.d===today?p.ct:{d:today,n:0};if(p.ct.n>=3){hkMsg=p.n+': „Lass uns morgen weiterschreiben 😊“';re();return}p.ct.n++;p.aff=Math.min(100,p.aff+up);hkMsg=`Du: ${m[0]}<br>${p.n}: ${['Haha 😄','Oh, wie süss 🥰','Erzähl mehr!','Du bist lustig 😂','Das gefällt mir 😊'][Math.floor(Math.random()*5)]}`;persist();re()});
+  q('[data-hkdate]').forEach(b=>b.onclick=()=>{const p=H.list[+b.dataset.hkdate];const td=Math.floor(save.day||0);if(p.dd===td){hkMsg=p.n+': „Heute war so schön – nächstes Date morgen? 😊“';re();return}if(!pay(40,'Date'))return;p.dd=td;p.aff=Math.min(100,p.aff+20+Math.random()*10);p.dates++;hkMsg=`🍷 Schönes Date mit ${p.n} – ${['Pizza & Lachen','Spaziergang an der Gracht','Kino','Cocktails'][Math.floor(Math.random()*4)]}! Sympathie ${Math.round(p.aff)} %`;persist();re()});
+  q('[data-hkinv]').forEach(b=>b.onclick=()=>{const p=H.list[+b.dataset.hkinv];if(!r7().key){hkMsg='Du brauchst zuerst die Schlüsselkarte für Zimmer 707 (7. Stock, Tür ohne Nummer).';re();return}H.guest=p.id;hkG=null;hkMsg=`🏨 ${p.n} kommt gern! ${p.n} wartet in Zimmer 707 auf dich 💞`;persist();re()});
+  q('[data-hkdel]').forEach(b=>b.onclick=()=>{const p=H.list[+b.dataset.hkdel];if(H.guest===p.id)H.guest=null;H.list.splice(+b.dataset.hkdel,1);persist();re()})}
+{const _r=renderPhonePage;renderPhonePage=function(id){if(id==='phHk'){renderHk();return}_r(id)}}
+/* --- Gast in Zimmer 707 --- */
+let hkG=null;
+function hkGuest(){const H=hk();if(!H.guest)return null;const p=H.list.find(x=>x.id===H.guest);if(!p){H.guest=null;return null}if(!hkG||hkG.id!==p.id)hkG={id:p.id,x:R7.x+760,y:R7.y+600,ph:0};return p}
+{const _d=drawR707;drawR707=function(c,ents){_d(c,ents);const p=hkGuest(),H=hk(),X=R7.x,Y=R7.y;
+  if(H.scene){ents.push({y:Y+521,f:()=>{const L1=save.look,L2=p?p.look:L1;
+    const head=(hx,L)=>{ell(c,hx,Y+372,10,11,L.skin);c.fillStyle=L.hair;c.beginPath();c.arc(hx,Y+368,10.5,Math.PI,0);c.fill();if(LONGH.includes(L.hs))c.fillRect(hx-10.5,Y+368,21,6);ell(c,hx-3,Y+373,1.4,1,'#333');ell(c,hx+3,Y+373,1.4,1,'#333')};
+    head(X+560,L1);head(X+640,L2);const g=c.createLinearGradient(X+446,Y+380,X+754,Y+516);g.addColorStop(0,'#f4d6e0');g.addColorStop(1,'#e8a8bd');c.fillStyle=g;c.beginPath();c.moveTo(X+446,Y+390);c.quadraticCurveTo(X+600,Y+372,X+754,Y+390);c.lineTo(X+754,Y+512);c.quadraticCurveTo(X+600,Y+522,X+446,Y+512);c.closePath();c.fill();
+    c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=2;c.beginPath();c.moveTo(X+470,Y+440);c.quadraticCurveTo(X+600,Y+430,X+730,Y+446);c.stroke();
+    for(let k=0;k<5;k++){const a=(time*0.6+k*0.2)%1;c.globalAlpha=1-a;c.font=`${12+k*2}px ${FONT}`;c.textAlign='center';c.fillText(['💗','💕','💞','❤️','💓'][k],X+560+k*22,Y+350-a*80);c.globalAlpha=1}}});return}
+  if(!p)return;const g=hkG;ents.push({y:g.y,f:()=>{g.ph+=0.02;const dir=P.x<g.x?-1:1;drawSim(c,g.x,g.y,g.ph,false,dir,p.look);label(c,p.n+' 💞',g.x,g.y-78,11)}})}}
+function hkMenu(){const p=hkGuest();if(!p)return;const T=document.getElementById('oT'),Pp=document.getElementById('oP'),box=document.getElementById('oList');T.textContent='💞 '+p.n;Pp.innerHTML=`<p>Sympathie ${Math.round(p.aff)} %</p>`;
+  const A=[['talk','💬 Plaudern'],['toast','🥂 Anstossen (30)'],['dance','💃 Zusammen tanzen'],['kiss','💋 Küssen'],['tm','💞 Fragen: Techtelmechtel?'],['bye','👋 Verabschieden']];
+  box.innerHTML=A.map(([k,n])=>`<button class="btn${k==='bye'?' s':''}" data-hka="${k}">${n}</button>`).join('');offEl.classList.add('on');
+  box.querySelectorAll('[data-hka]').forEach(b=>b.onclick=()=>{const k=b.dataset.hka;offEl.classList.remove('on');
+    if(k==='talk'){p.aff=Math.min(100,p.aff+4);toast(p.n+' lacht über deine Geschichte 😄')}
+    else if(k==='toast'){if(!pay(30,'Champagner'))return;p.aff=Math.min(100,p.aff+8);snd(1300,0.08,'triangle',0.05);toast('🥂 Ihr stosst an – Sympathie '+Math.round(p.aff)+' %')}
+    else if(k==='dance'){if(!r7().m){r7().m=true;r7mT=0}p.aff=Math.min(100,p.aff+6);toast('💃 Ihr tanzt eng zur Musik…',1800)}
+    else if(k==='kiss'){if(p.aff>=60){p.aff=Math.min(100,p.aff+5);toast('💋 '+p.n+' küsst dich zurück',1800)}else toast(p.n+' lächelt: „Nicht so schnell 😊“',1800)}
+    else if(k==='tm'){if(p.aff>=75){askConfirm('💞 '+p.n+' sagt Ja','„Sehr gern… 😊“ Ab unter die Decke? (Das Spiel blendet diskret ab.)',0,()=>hkScene(p))}else toast(p.n+': „Ich mag dich, aber das ist mir noch zu früh.“ Mehr Zeit zusammen hilft 💞',2600)}
+    else if(k==='bye'){hk().guest=null;hkG=null;toast('👋 '+p.n+' verabschiedet sich mit einer Umarmung')}
+    persist()})}
+const hkFade=document.createElement('div');hkFade.id='hkFade';hkFade.style.cssText='position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 1.2s;z-index:60;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#ffd1dc;font:700 22px system-ui,sans-serif;text-align:center';document.body.appendChild(hkFade);
+function hkScene(p){const H=hk();H.scene={t:0};P.lock={type:'scene'};P.x=R7.x+600;P.y=R7.y+470;cam.x=P.x;cam.y=P.y;snd(523,0.4,'sine',0.04);
+  setTimeout(()=>{hkFade.innerHTML='<div style="font-size:54px">💞</div><div>Die Decke bleibt zu… 😉</div>';hkFade.style.opacity='1';hkFade.style.pointerEvents='auto'},1800);
+  setTimeout(()=>{hkFade.innerHTML='<div style="font-size:40px">🌙 ✨</div><div>Etwas später…</div>'},4300);
+  setTimeout(()=>{H.scene=null;P.lock=null;P.x=R7.x+520;P.y=R7.y+570;p.aff=Math.min(100,p.aff+10);p.nights=(p.nights||0)+1;if(save.me)save.me.energy=Math.max(10,(save.me.energy||50)-10);hkFade.style.opacity='0';hkFade.style.pointerEvents='none';persist();toast('💞 '+p.n+' kuschelt sich an dich. Sympathie '+Math.round(p.aff)+' %',2600)},6600)}
+{const _h=handleTapFit;handleTapFit=function(wx,wy){if(REG.t==='r707'&&hk().scene)return true;if(REG.t==='r707'&&hkGuest()&&hkG&&Math.abs(wx-hkG.x)<26&&wy>hkG.y-75&&wy<hkG.y+8){if(dist(P.x,P.y,hkG.x,hkG.y)>220){toast('Geh näher hin');return true}hkMenu();return true}return _h(wx,wy)}}
 
 /* ================= Start ================= */
 function start(d){
