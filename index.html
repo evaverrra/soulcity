@@ -98,7 +98,7 @@ button{font:inherit;cursor:pointer;border:0}
 <div class="ov on" id="menu">
   <h1>Gartenparadies</h1>
   <p>Gärten, Einkaufszentrum, Tierheim & Büro – ernten, verkaufen, Team führen</p>
-  <div id="play"><input id="pName" maxlength="16" placeholder="Dein Name" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:17px;font-weight:600;font-family:inherit;padding:12px 14px;border-radius:14px;border:2px solid #cfe3c2;margin-bottom:10px;text-align:center"><input id="pYear" type="number" inputmode="numeric" min="1900" max="2030" placeholder="Geburtsjahr (z. B. 1995)" autocomplete="off"><button class="btn" id="bPlay">Spielen</button><p id="verTag" style="text-align:center;color:#fff;opacity:.7;font-size:12px;margin:8px 0 0">Version 37 · Zimmer 707 Zugang</p></div>
+  <div id="play"><input id="pName" maxlength="16" placeholder="Dein Name" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:17px;font-weight:600;font-family:inherit;padding:12px 14px;border-radius:14px;border:2px solid #cfe3c2;margin-bottom:10px;text-align:center"><input id="pYear" type="number" inputmode="numeric" min="1900" max="2030" placeholder="Geburtsjahr (z. B. 1995)" autocomplete="off"><button class="btn" id="bPlay">Spielen</button><p id="verTag" style="text-align:center;color:#fff;opacity:.7;font-size:12px;margin:8px 0 0">Version 38 · Tagesbestellungen</p></div>
   <h3>Deine Figur</h3>
   <div id="avRow"><div id="avs"><button class="av" data-a="m"><canvas width="144" height="144"></canvas><span>Mann</span></button><button class="av" data-a="f"><canvas width="144" height="144"></canvas><span>Frau</span></button></div></div>
   <h3>Gebiete – tippen zum Hinreisen</h3>
@@ -2210,11 +2210,11 @@ function openPC(tab){const T=document.getElementById('oT'),Pp=document.getElemen
   Pp.innerHTML=`<div class="tabs"><button class="${tab==='order'?'on':''}" data-t="order">📦 Bestellen</button><button class="${tab==='jobs'?'on':''}" data-t="jobs">👥 Stellen</button><button class="${tab==='tasks'?'on':''}" data-t="tasks">✅ Aufgaben</button></div>`;
   Pp.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>openPC(b.dataset.t));let h='';
   if(tab==='order'){const need=needList(),nCost=need.reduce((a,x)=>a+x.c,0);
-    if(need.length){h+='<div class="needbox"><b>Das muss bestellt werden:</b>';need.forEach(x=>{h+=`<div class="dr"><span>${x.ic} ${x.n}</span><b>${x.have} übrig</b></div>`});h+=`<button class="btn" id="oAll" ${!canPay(nCost)?'disabled':''}>💳 Alles Nötige bestellen · ${fmt(nCost)}</button></div>`}
+    if(need.length){h+='<div class="needbox"><b>Das muss bestellt werden:</b>';need.forEach(x=>{h+=`<div class="dr"><span>${x.ic} ${x.n}</span><b>${x.have} übrig · +${x.pack}</b></div>`});h+=`<button class="btn" id="oAll" ${!canPay(nCost)?'disabled':''}>💳 Alles Nötige bestellen · ${fmt(nCost)}</button></div>`}
     else h+='<p>✓ Alles ist genug vorrätig.</p>';
     h+='<h4 class="h4d">Katalog</h4>';
-    const cat=SUP.map(x=>Object.assign({id:x.k},x));for(let i=8;i<Z.length;i++)if(isOpen(i))cat.push({id:'w'+i,n:'Ware: '+SHOPS[ZONES[i].sh].n,pack:400,c:wareCost(i)*2,ic:'📦',d:SHOPS[ZONES[i].sh].cat+' – damit werden die Regale aufgefüllt.'});for(let k=0;k<8;k++)if(save.pets.a[k])cat.push({id:'f'+k,n:FOODS[k],pack:60,c:fillCost(k)*25,ic:'🦴',d:'Für '+PETD[k].n+' ('+PETD[k].a+')'});
-    h+=payToggle();cat.forEach((x,i)=>{h+=`<button class="lb2" data-i="${i}" ${!canPay(x.c)?'disabled':''}><span class="e">${x.ic}</span><span><b>${x.n} · ${x.pack} Stück</b><small>${x.d} Vorrat: ${have(x.id)}</small></span><em>${fmt(x.c)}</em></button>`});
+    const cat=dayCat();h=anNote()+h;
+    h+=payToggle();cat.forEach((x,i)=>{h+=`<button class="lb2" data-i="${i}" ${!canPay(x.c)?'disabled':''}><span class="e">${x.ic}</span><span><b>${x.n} · ${x.pack} Stück</b><small>Tagesbedarf ${x.q}</small><small>${x.d} Vorrat: ${have(x.id)}</small></span><em>${fmt(x.c)}</em></button>`});
     box.innerHTML=h;box.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(buyItem(cat[+b.dataset.i])){snd(880,0.08,'triangle',0.05);toast('Geliefert!');persist();openPC('order')}});
     const all=document.getElementById('oAll');if(all)all.onclick=()=>{if(!canPay(nCost)){pay(nCost);return}need.forEach(buyItem);chord();toast('Alles geliefert!');persist();openPC('order')}}
   else if(tab==='tasks'){const t=taskList();h=t.length?'<p>Alles, was gerade zu tun ist:</p>'+t.map((x,i)=>x[3]?`<button class="lb2" data-tk="${i}"><span class="e">${x[0]}</span><span><b>${x[1]}</b><small>${x[2]} · antippen zum Freischalten</small></span><em>${fmt(x[3].c)}</em></button>`:`<div class="lb2"><span class="e">${x[0]}</span><span><b>${x[1]}</b><small>${x[2]}</small></span></div>`).join(''):'<p>✓ Keine offenen Aufgaben – alles läuft!</p>';TASKS_CACHE=t;box.innerHTML=h}
@@ -4179,6 +4179,23 @@ let r7cd=0;
 {const _e=enter707;enter707=function(){if(!r7().key&&!isAdult()){toast(save.by?'Diese Tür ist verschlossen.':'🔒 Trag zuerst im Menü dein Geburtsjahr ein (ab 18)',2600);return}_e()}}
 function go707(){if(!r7().key){toast('Du hast noch keine Schlüsselkarte für Zimmer 707');return}document.querySelectorAll('.ov.on').forEach(o=>o.classList.remove('on'));const ph=document.getElementById('phone');if(ph)ph.classList.remove('on');playing=true;save.hf=7;teleport(R7.x+120,R7.y+250);toast('🚪 Zimmer 707',1500)}
 {const _r=renderHk;renderHk=function(){_r();const box=document.getElementById('hkBox');if(!box||!r7().key||box.querySelector('#go707'))return;box.insertAdjacentHTML('afterbegin','<button class="btn" id="go707" style="margin-bottom:6px">🚪 Direkt zu Zimmer 707</button>');document.getElementById('go707').onclick=go707}}
+
+/* ================= Bestellungen = Tagesbedarf (Analyse um 22 Uhr) ================= */
+const TRK=/^(roll|bag|ticket|paper|tp|soap|w\d+|f\d)$/;
+const DEFNEED={roll:60,bag:30,ticket:300,paper:6,tp:30,soap:6};
+function useSt(){const U=save.use=save.use||{last:{},t:{},d:null,an:-1};return U}
+function trackUse(){const U=useSt(),I=save.inv||{};for(const k in I){if(!TRK.test(k))continue;const v=+I[k]||0,l=U.last[k];if(l!=null&&v<l)U.t[k]=(U.t[k]||0)+(l-v);U.last[k]=v}}
+let anT=0;
+{const _u=update;update=function(dt){_u(dt);if(!save||!save.inv)return;trackUse();const U=useSt(),d=Math.floor(save.day||0);
+  if(save.clock>=1320&&U.an!==d){anT+=dt;if(anT>1.5){anT=0;U.an=d;const D={};for(const k in U.t)D[k]=Math.round(U.t[k]);U.d=D;U.t={};if(supOn())toast('📊 22:00 Analyse: Tagesbedarf berechnet – die Bestellungen reichen jetzt genau für 1 Tag',3200)}}else if(save.clock<1320)anT=0}}
+function unitOf(id){const s=SUP.find(x=>x.k===id);if(s)return s.c/s.pack;if(id[0]==='w')return wareCost(+id.slice(1))*2/400;if(id[0]==='f')return fillCost(+id.slice(1))*25/60;return 1}
+function dayNeed(id){const U=useSt();if(U.d&&U.d[id]!=null)return Math.ceil(U.d[id]*1.1);if(U.d)return 0;return DEFNEED[id]!=null?(id==='paper'?nMgr()*2+2:DEFNEED[id]):id[0]==='w'?150:15}
+function dayCat(){const a=[],add=(id,n,ic,d)=>{const q=dayNeed(id);a.push({id,n,ic,d,q,pack:Math.max(1,q),c:Math.max(1,Math.ceil(unitOf(id)*Math.max(1,q)))})};
+  SUP.forEach(x=>{if(x.k==='ticket'&&!(parkN()>0))return;if(x.k==='paper'&&!(nMgr()>0))return;add(x.k,x.n,x.ic,x.d)});
+  for(let i=8;i<Z.length;i++)if(isOpen(i))add('w'+i,'Ware: '+SHOPS[ZONES[i].sh].n,'📦',SHOPS[ZONES[i].sh].cat+' – damit werden die Regale aufgefüllt.');
+  for(let k=0;k<8;k++)if(save.pets.a[k])add('f'+k,FOODS[k],'🦴','Für '+PETD[k].n+' ('+PETD[k].a+')');return a}
+needList=function(){const a=[];if(!supOn())return a;dayCat().forEach(x=>{const h=have(x.id);if(x.q>0&&h<x.q){const n=x.q-h;a.push({id:x.id,n:x.n,ic:x.ic,have:h,pack:n,c:Math.max(1,Math.ceil(unitOf(x.id)*n))})}});return a};
+function anNote(){const U=useSt();return U.d?'<p class="fpnote">📊 Mengen aus der Analyse von 22:00 Uhr (+10 % Reserve) – jede Bestellung reicht für 1 Tag.</p>':'<p class="fpnote">📊 Noch keine Analyse – heute um 22:00 Uhr wird dein Verbrauch gemessen. Bis dahin gelten Schätzwerte für 1 Tag.</p>'}
 
 /* ================= Start ================= */
 function start(d){
