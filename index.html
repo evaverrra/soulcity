@@ -1445,7 +1445,7 @@ function updAlways(dt){
 /* ---------- Tippen in der Welt ---------- */
 function handleTap(sx,sy){
   if(!playing)return;const wx=cam.x+(sx-W/2)/S,wy=cam.y+(sy-H/2)/S;
-  if(handleTapDog(wx,wy)||handleTap2(wx,wy)||handleTap3(wx,wy)||handleTap5(wx,wy)||handleTap4(wx,wy))return;
+  if(handleTapG(wx,wy)||handleTapDog(wx,wy)||handleTap2(wx,wy)||handleTap3(wx,wy)||handleTap5(wx,wy)||handleTap4(wx,wy))return;
   if(REG.t==='zone'&&isOpen(REG.i)){const z=Z[REG.i],wp=WCZ(z),tx=z.ox+wp[0],ty=z.oy+wp[1];if(dist(wx,wy,tx,ty-30)<40){if(dist(P.x,P.y,tx,ty)>170){toast('Geh näher zur Toilette');return}const d=wcClean(z,'p');if(d.length)toast('Toilette '+d.join(' und ')+' ✓');else if(!supOn()||(have('soap')>0&&have('tp')>0))toast('Die Toilette ist sauber und voll');return}}
   if(REG.t==='mall'){const f=REG.f,bx=MX+222,by=mfy(f)+150;
     if(dist(wx,wy,bx,by)<40){if(dist(P.x,P.y,bx,by+60)>240){toast('Geh näher zum Aufzug');return}callLift(f);return}
@@ -2489,7 +2489,7 @@ document.getElementById('dBelt').onclick=()=>{if(!DR)return;DR.belt=!DR.belt;snd
 document.getElementById('dStart').onclick=()=>{if(!DR)return;if(DR.spd>1){dWarn('Erst anhalten');return}DR.eng=!DR.eng;snd(DR.eng?120:200,0.5,'sawtooth',0.05,DR.eng?1.8:0.5);dHint(DR.eng?'Motor läuft – Gas geben':'Motor aus')};
 document.getElementById('dExit').onclick=()=>{if(!DR)return;if(DR.spd>3){dWarn('Erst anhalten (Bremse)');return}setRadio(0);const arrived=DR.dest&&DR.pos>=DR.len,d=DR.dest&&DR.dest[0];DR=null;drvEl.classList.remove('on');P.lock=null;
   if(!arrived){toast('Ausgestiegen');return}
-  if(d==='hotel')teleport(sfx(5)+145,STR.y+300);else if(d==='street')teleport(1350,STR.y+330);else if(d==='mall')teleport(560,PLZ.y+440);else if(d==='garden')teleport(425,296);else if(d==='pets')teleport(170,PLZ.y+430);else if(d==='office')teleport(770,PLZ.y+430);else if(d==='gg')teleport(GG.x+800,GG.y+300);toast('Angekommen: '+DEST.find(x=>x[0]===d)[1])};
+  if(d==='hotel')teleport(HL.x+700,HL.y+HL.h-90);else if(d==='street')teleport(1350,STR.y+330);else if(d==='mall')teleport(560,PLZ.y+440);else if(d==='garden')teleport(425,296);else if(d==='pets')teleport(170,PLZ.y+430);else if(d==='office'){if(save.office)teleport(OFR.x+450,OFR.y+OFR.h-90);else teleport(770,PLZ.y+430)}else if(d==='gg')teleport(GG.x+800,GG.y+300);toast('Angekommen: '+DEST.find(x=>x[0]===d)[1])};
 /* ---- Balkon (Ich-Perspektive) ---- */
 const balEl=document.getElementById('balc'),bcv=document.getElementById('bcv');let BL=null;
 function openBalcony(){BL={seat:false,item:null,lit:false,burn:0,puff:0,smoke:[],flame:0,t:0};balEl.classList.add('on');updBalBtns();let last=performance.now();const loop=now=>{if(!BL)return;const dt=Math.min(0.05,(now-last)/1000);last=now;BL.t+=dt;balStep(dt);balDraw();requestAnimationFrame(loop)};requestAnimationFrame(loop)}
@@ -3237,6 +3237,72 @@ const endBtn=document.createElement('button');endBtn.id='bEndDay';endBtn.textCon
 function upEndBtn(){const show=save.clock>=1320&&playing&&!document.querySelector('.ov.on');endBtn.style.display=show?'block':'none'}
 setInterval(upEndBtn,400);
 {const st=document.createElement('style');st.textContent='#bEndDay{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 96px);z-index:8;background:#1d2a4d;color:#fff;font-weight:800;font-size:16px;padding:13px 20px;border-radius:20px;border:2px solid #5c6bc0;box-shadow:0 4px 0 #0005;white-space:nowrap}';document.head.appendChild(st)}
+
+/* ================= Start-Ausstattung im ersten Garten: Büro (100) & Auto ================= */
+const GOFF={x:720,y:700},GCAR={x:852,y:740},OFFICE_PRICE=100;
+let gPadIn=false;
+function gardenStartStep(){if(REG.t!=='zone'||REG.i!==0||P.lock)return;
+  if(!save.office){const on=dist(P.x,P.y,GOFF.x,GOFF.y+30)<50;if(on&&!gPadIn&&playing)askOfficeG();gPadIn=on}
+  else if(dist(P.x,P.y,GOFF.x,GOFF.y+40)<22&&!(P.tpCd>0)){teleport(OFR.x+450,OFR.y+OFR.h-90);toast('Dein Büro');}}
+function askOfficeG(){askConfirm('Büro eröffnen?','Für '+fmt(OFFICE_PRICE)+' bekommst du dein Büro mit Kühlschrank, Wasser, Bett, PC und Lager. Ab dann siehst du auch Hunger, Durst und Energie.',OFFICE_PRICE,()=>{spBuy({k:'office',name:'Büro eröffnet',x:GOFF.x,y:GOFF.y});persist()})}
+const _upd16=update;update=function(dt){_upd16(dt);try{gardenStartStep()}catch(e){}};
+function drawGOffice(c){const x=GOFF.x,y=GOFF.y;
+  if(!save.office){c.save();c.globalAlpha=0.9;c.fillStyle='rgba(255,210,63,.18)';rr(c,x-60,y-10,120,80,14);c.fill();c.strokeStyle='#e8a317';c.lineWidth=3;c.setLineDash([10,7]);rr(c,x-60,y-10,120,80,14);c.stroke();c.setLineDash([]);c.restore();
+    c.fillStyle='#6b3d12';c.font=`800 14px ${FONT}`;c.textAlign='center';c.textBaseline='middle';c.fillText('💼 Büro eröffnen',x,y+16);c.fillStyle='#2f7228';c.fillText(fmt(OFFICE_PRICE),x,y+40);return}
+  softShadow(c,x,y+48,74,12,0.3);c.fillStyle='#e9edf1';rr(c,x-66,y-40,132,88,6);c.fill();c.fillStyle='#4b5563';rr(c,x-74,y-52,148,18,6);c.fill();
+  c.fillStyle='#9fc8e8';rr(c,x-56,y-24,30,24,3);c.fill();rr(c,x+26,y-24,30,24,3);c.fill();c.fillStyle='#6b4423';rr(c,x-15,y-6,30,54,3);c.fill();c.fillStyle='#ffd23f';c.beginPath();c.arc(x+9,y+22,2.5,0,7);c.fill();
+  c.fillStyle='#1d2a4d';rr(c,x-34,y-66,68,18,6);c.fill();c.fillStyle='#fff';c.font=`800 11px ${FONT}`;c.textAlign='center';c.textBaseline='middle';c.fillText('💼 BÜRO',x,y-57)}
+function drawGCar(c){const x=GCAR.x,y=GCAR.y;softShadow(c,x,y+20,40,10,0.35);c.fillStyle='#d94a4a';rr(c,x-26,y-40,52,84,14);c.fill();c.fillStyle='#b83a3a';rr(c,x-26,y-8,52,6,2);c.fill();c.fillStyle='#bfe3ff';rr(c,x-20,y-30,40,18,6);c.fill();rr(c,x-20,y+18,40,14,5);c.fill();
+  c.fillStyle='#222';[[-29,-26],[23,-26],[-29,20],[23,20]].forEach(([a,b])=>{rr(c,x+a,y+b,6,16,3);c.fill()});c.fillStyle='#fff6c2';ell(c,x-15,y-40,5,3,'#fff6c2');ell(c,x+15,y-40,5,3,'#fff6c2');
+  c.fillStyle='rgba(255,255,255,.8)';c.font=`700 10px ${FONT}`;c.textAlign='center';c.fillText('P',x,y+62);label(c,'🚗 Dein Auto',x,y-56,11)}
+const _dzs16=drawZoneStaff;drawZoneStaff=function(cx2,z,ents){_dzs16(cx2,z,ents);if(z.i!==0)return;ents.push({y:GOFF.y+48,f:()=>drawGOffice(cx2)});ents.push({y:GCAR.y+44,f:()=>drawGCar(cx2)})};
+function handleTapG(wx,wy){if(REG.t!=='zone'||REG.i!==0)return false;
+  if(dist(wx,wy,GCAR.x,GCAR.y)<50){if(dist(P.x,P.y,GCAR.x,GCAR.y)>220){toast('Geh näher zu deinem Auto');return true}openDrive();return true}
+  if(!save.office&&dist(wx,wy,GOFF.x,GOFF.y+30)<60){askOfficeG();return true}
+  if(save.office&&dist(wx,wy,GOFF.x,GOFF.y)<60){if(dist(P.x,P.y,GOFF.x,GOFF.y+60)>200){toast('Geh näher zum Büro');return true}teleport(OFR.x+450,OFR.y+OFR.h-90);toast('Dein Büro');return true}return false}
+/* Plaza/Innenstadt noch zu: dorthin führende Ausgänge landen beim ersten Garten */
+const _tp16=teleport;teleport=function(x,y){const r=region(x,y);if((r.t==='plaza'||r.t==='street')&&!plazaOpen()){_tp16(GOFF.x-90,GOFF.y+110);toast('Du bist zurück beim Tulpenfeld (Plaza & Innenstadt öffnen mit dem 8. Garten)',2600);return}return _tp16(x,y)};
+/* Navi: gesperrte Ziele markieren */
+const _od16=openDrive;openDrive=function(){_od16.apply(this,arguments);const lock=d=>(['street','mall','pets','gg'].includes(d)&&!plazaOpen())||(d==='office'&&!save.office);
+  document.querySelectorAll('#navi [data-d]').forEach(b=>{const d=DEST[+b.dataset.d][0];if(lock(d)){b.disabled=true;b.innerHTML+=' <small>🔒 '+(d==='office'?'erst Büro eröffnen':'ab Garten 8')+'</small>'}});showTips('car')};
+/* ================= Erklär-Bläschen ================= */
+const TIPS={
+ start:[['Willkommen, {n}! 👋 Tippe irgendwo auf den Bildschirm und zieh den Finger – so läufst du.',null],['Lauf zum Tulpenfeld und tippe darauf, um Blumen zu ernten 🌷',[220,170]],['Bring die Blumen zur VERKAUF-Fläche – dort kaufen die Kunden.',[535,515]],['Mit dem Geld schaltest du Felder frei, z. B. Gärtner/in oder Kassierer/in – einfach drauf laufen.',[910,465]],['Bei 100 💰 eröffnest du hier dein Büro: Kühlschrank, Bett, PC – und die Anzeige für Hunger, Durst und Energie.',[GOFF.x,GOFF.y]],['Das ist dein Auto 🚗 Antippen und mit dem Navi ins Hotel fahren – dort wohnst du.',[GCAR.x,GCAR.y]],['Oben: 🗺️ Karte, 📱 Handy (Hund, Style, Team, Boosts …) und 💾 Spielstände. Die App speichert automatisch.',null]],
+ garden:[['Ein neuer Garten! Diese Pflanze bringt mehr Geld pro Stück 💰',null],['Gärtner/innen und Kassierer/innen arbeiten weiter, auch wenn du woanders bist.',null]],
+ shop:[['Dein eigener Laden! Die Ware füllst du in die Regale, Kunden zahlen an der Kasse.',null],['Personal stellst du über die Felder oder am Büro-PC unter „Stellen“ ein.',null]],
+ office:[['Dein Büro 💼 Kühlschrank 🍕, Wasser 💧 und Bett 🛏 halten Hunger, Durst und Energie oben.',null],['Am PC bestellst du Nachschub, stellst Personal ein und siehst alle offenen Aufgaben.',null]],
+ hl:[['Willkommen im Grand Hotel Skyline 🏨 Tippe auf die Rezeption.',null],['Mit dem Lift fährst du in den 20. Stock – dort ist dein Apartment.',null]],
+ hs:[['Dein Apartment 🛋 Tippe auf Bett, Kühlschrank, PC, Kleiderschrank, Bad oder Balkon.',null],['Schlafen im Bett füllt deine Energie wieder auf.',null]],
+ mall:[['Das Einkaufszentrum 🛍 Rolltreppen und Lift bringen dich in die Stockwerke.',null],['Jeder Laden ist ein eigenes Level – schalte sie nach und nach frei.',null]],
+ plaza:[['Die Plaza: Einkaufszentrum, Tierheim, Büro und Parkplätze.',null],['Parkplätze bringen Parkgebühren – dafür brauchst du Parktickets (Büro-PC).',null]],
+ street:[['Die Innenstadt 🎬 Kino, Pizzeria, Sushi, Burger und Freizeitpark.',null],['In Restaurants bestellst du an der Theke und setzt dich an den Tisch.',null]],
+ pets:[['Das Tierheim 🐾 Tiere brauchen Futter, Wasser, Liebe und Spiel.',null],['Hier adoptierst du auch deinen eigenen Hund: Handy → 🐶 Hund.',null]],
+ gg:[['Die Grachtengasse 🌿 Headshop und Coffeeshop – Zutritt ab 18.',null],['Papers, Filter und Tabak gibt es im Headshop.',null]],
+ cs:[['Coffeeshop: Das Menü wechselt jeden Tag. Tippe auf 👃 zum Riechen, dann kaufen.',null],['Unter „Essen & Trinken“: „Mit an den Tisch“ – dann „Hinsetzen & rauchen“ und am Tisch antippen, was du willst.',null]],
+ rest:[['Bestell etwas und wähle „Mit an den Tisch“ – dann tippst du Bissen für Bissen.',null]],
+ car:[['Wähle ein Ziel im Navi, schnall dich an, starte den Motor und gib Gas 🚗',null]],
+ balc:[['Setz dich hin und geniess den Ausblick. Was auf dem Tisch steht, kannst du antippen.',null]]};
+let TIP=null;
+const tipBox=document.createElement('div');tipBox.id='tipBox';tipBox.innerHTML='<div id="tipTxt"></div><div class="tipRow"><button id="tipOff">Tipps aus</button><span id="tipN"></span><button id="tipOk">OK ›</button></div>';document.body.appendChild(tipBox);
+function showTips(key){if(!save||save.tipsOff)return;save.tipsSeen=save.tipsSeen||{};if(save.tipsSeen[key]||!TIPS[key]||(TIP&&TIP.key===key))return;if(TIP&&TIP.key!==key){save.tipsSeen[TIP.key]=save.tipsSeen[TIP.key]||false}TIP={key,i:0,reg:REG.t,ri:REG.i};renderTip()}
+function renderTip(){if(!TIP){tipBox.style.display='none';return}const L=TIPS[TIP.key],t=L[TIP.i];document.getElementById('tipTxt').textContent=t[0].replace('{n}',nm());document.getElementById('tipN').textContent=(TIP.i+1)+'/'+L.length;document.getElementById('tipOk').textContent=TIP.i<L.length-1?'Weiter ›':'Alles klar ✓';const fpk=['cs','rest','car','balc'].includes(TIP.key);tipBox.style.zIndex=fpk?'95':'7';tipBox.style.top=fpk?'calc(env(safe-area-inset-top) + 70px)':'auto';tipBox.style.bottom=fpk?'auto':'calc(env(safe-area-inset-bottom) + 22px)';if(!fpk&&(document.querySelector('.ov.on')||cfmEl.classList.contains('on')))return;tipBox.style.display='block'}
+document.getElementById('tipOk').onclick=e=>{e.stopPropagation();if(!TIP)return;TIP.i++;if(TIP.i>=TIPS[TIP.key].length){save.tipsSeen[TIP.key]=true;TIP=null;persist()}renderTip()};
+document.getElementById('tipOff').onclick=e=>{e.stopPropagation();save.tipsOff=true;TIP=null;renderTip();persist();toast('Tipps ausgeschaltet – im Menü kannst du sie wieder einschalten',2600)};
+function tipKey(){if(REG.t==='zone')return REG.i===0?'start':REG.i<8?'garden':'shop';return({office:'office',hl:'hl',hs:'hs',mall:'mall',plaza:'plaza',street:'street',pets:'pets',gg:'gg'})[REG.t]||null}
+setInterval(()=>{try{if(!playing||document.querySelector('.ov.on')||cfmEl.classList.contains('on')){if(TIP&&!['cs','rest','car','balc'].includes(TIP.key))tipBox.style.display='none';return}
+  if(TIP&&tipBox.style.display==='none')renderTip();
+  if(TIP&&!['cs','rest','car','balc'].includes(TIP.key)&&tipKey()!==TIP.key){TIP=null;renderTip()}
+  const k=tipKey();if(k&&!TIP)showTips(k)}catch(e){}},700);
+const _openFP16=openFP;openFP=function(kind){const r=_openFP16.apply(this,arguments);if(FP){if(kind==='cs')showTips('cs');else if(kind==='rest')showTips('rest')}return r};
+const _closeFP16=closeFP;closeFP=function(){if(TIP&&(TIP.key==='cs'||TIP.key==='rest')){TIP=null;renderTip()}return _closeFP16.apply(this,arguments)};
+const _ob16=openBalcony;openBalcony=function(){_ob16.apply(this,arguments);showTips('balc')};
+const _render16=render;render=function(){_render16();if(!TIP||tipBox.style.display==='none')return;const t=TIPS[TIP.key][TIP.i];if(!t||!t[1]||TIP.key!=='start'||REG.t!=='zone'||REG.i!==0)return;
+  cx.setTransform(DPR*S,0,0,DPR*S,DPR*(W/2-cam.x*S),DPR*(H/2-cam.y*S));const x=t[1][0],y=t[1][1]-60-Math.abs(Math.sin(time*4))*10;
+  cx.fillStyle='#ffd23f';cx.strokeStyle='#6b3d12';cx.lineWidth=3;cx.beginPath();cx.moveTo(x,y+26);cx.lineTo(x-18,y);cx.lineTo(x-7,y);cx.lineTo(x-7,y-22);cx.lineTo(x+7,y-22);cx.lineTo(x+7,y);cx.lineTo(x+18,y);cx.closePath();cx.fill();cx.stroke()};
+/* Menü-Schalter */
+{const play=document.getElementById('bPlay');if(play){play.insertAdjacentHTML('beforebegin','<label class="hchk" style="color:#fff;justify-content:center;margin:0 0 10px"><input type="checkbox" id="pTips"> Erklär-Bläschen anzeigen</label>');const cb=document.getElementById('pTips');cb.checked=!save.tipsOff;cb.onchange=()=>{save.tipsOff=!cb.checked;if(cb.checked)save.tipsSeen={};persist()}}}
+const _fill16=fillName;fillName=function(){_fill16();const cb=document.getElementById('pTips');if(cb)cb.checked=!save.tipsOff};
+{const st=document.createElement('style');st.textContent='#tipBox{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 22px);width:min(360px,90vw);z-index:70;background:#fffdf3;border:3px solid #ffd23f;border-radius:20px;padding:12px 14px;box-shadow:0 6px 0 #0003;font-weight:600;color:#2b3a1f;font-size:15px;line-height:1.35}#tipBox:after{content:"💡";position:absolute;top:-16px;left:14px;font-size:22px}.tipRow{display:flex;align-items:center;gap:8px;margin-top:10px}.tipRow span{flex:1;text-align:center;font-size:12px;color:#7a8a6a}#tipOk{background:#ffd23f;color:#5a3a00;font-weight:800;border-radius:12px;padding:8px 14px;border:none;font-size:15px}#tipOff{background:none;border:none;color:#7a8a6a;font-size:12px;text-decoration:underline}';document.head.appendChild(st)}
 
 /* ================= Start ================= */
 function start(d){
