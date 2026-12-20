@@ -98,7 +98,7 @@ button{font:inherit;cursor:pointer;border:0}
 <div class="ov on" id="menu">
   <h1>Gartenparadies</h1>
   <p>Gärten, Einkaufszentrum, Tierheim & Büro – ernten, verkaufen, Team führen</p>
-  <div id="play"><input id="pName" maxlength="16" placeholder="Dein Name" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:17px;font-weight:600;font-family:inherit;padding:12px 14px;border-radius:14px;border:2px solid #cfe3c2;margin-bottom:10px;text-align:center"><input id="pYear" type="number" inputmode="numeric" min="1900" max="2030" placeholder="Geburtsjahr (z. B. 1995)" autocomplete="off"><button class="btn" id="bPlay">Spielen</button><p id="verTag" style="text-align:center;color:#fff;opacity:.7;font-size:12px;margin:8px 0 0">Version 38 · Tagesbestellungen</p></div>
+  <div id="play"><input id="pName" maxlength="16" placeholder="Dein Name" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:17px;font-weight:600;font-family:inherit;padding:12px 14px;border-radius:14px;border:2px solid #cfe3c2;margin-bottom:10px;text-align:center"><input id="pYear" type="number" inputmode="numeric" min="1900" max="2030" placeholder="Geburtsjahr (z. B. 1995)" autocomplete="off"><button class="btn" id="bPlay">Spielen</button><p id="verTag" style="text-align:center;color:#fff;opacity:.7;font-size:12px;margin:8px 0 0">Version 39 · Pre-Rolls, High & Spiegel</p></div>
   <h3>Deine Figur</h3>
   <div id="avRow"><div id="avs"><button class="av" data-a="m"><canvas width="144" height="144"></canvas><span>Mann</span></button><button class="av" data-a="f"><canvas width="144" height="144"></canvas><span>Frau</span></button></div></div>
   <h3>Gebiete – tippen zum Hinreisen</h3>
@@ -2366,7 +2366,7 @@ function drawSuite(c,ents){const R=HS,X=R.x,Y=R.y;hotelFloorBase(c,R,'#eae3d6','
   ents.push({y:Y+790,f:()=>{c.fillStyle='#fff';rr(c,X+1280,Y+730,40,52,10);c.fill();ell(c,X+1300,Y+780,18,10,'#fff');ell(c,X+1300,Y+780,12,6,'#cfe8f5');c.fillStyle='#fff';rr(c,X+1220,Y+700,46,26,6);c.fill();ell(c,X+1243,Y+713,14,7,'#cfe8f5');label(c,'Bad · WC',X+1280,Y+690,11)}});
   ents.push({y:Y+700,f:()=>{softShadow(c,X+200,Y+700,80,10,0.3);c.fillStyle='#2b2f36';rr(c,X+120,Y+640,170,60,12);c.fill();c.fillStyle='#444a54';rr(c,X+128,Y+650,154,36,8);c.fill()}});
   ents.push({y:Y+520,f:()=>mallDeco(c,'plant',X+70,Y+520)});
-  c.font=`500 13px ${FONT}`;c.fillStyle='rgba(60,40,10,.7)';c.textAlign='center';c.fillText('Penthouse-Suite 2001 · Tippe auf PC, Kühlschrank, Wasser, Kleiderschrank, Schminktisch, Bett, Bad oder Balkon',X+700,Y+400)}
+  c.font=`500 13px ${FONT}`;c.fillStyle='rgba(60,40,10,.7)';c.textAlign='center';c.fillText('Penthouse-Suite 2001 · Tippe auf PC, Kühlschrank, Wasser, Kleiderschrank, Schminktisch, Spiegel, Bett, Bad oder Balkon',X+700,Y+400)}
 /* ---- Hotel-Lift ---- */
 function updHLift(dt){const L=HLFT;
   if(L.state==='moving'){L.t-=dt;if(L.t<=0){L.f=L.target;L.state='opening';snd(1046,0.25,'sine',0.06);if(P.lock&&P.lock.type==='hlift'){hotelGoto(L.f,'lift');L.arrived=true;toast(L.f===0?'Lobby':L.f===20?'20. Stock · Deine Suite':'Etage '+L.f)}}}
@@ -4196,6 +4196,94 @@ function dayCat(){const a=[],add=(id,n,ic,d)=>{const q=dayNeed(id);a.push({id,n,
   for(let k=0;k<8;k++)if(save.pets.a[k])add('f'+k,FOODS[k],'🦴','Für '+PETD[k].n+' ('+PETD[k].a+')');return a}
 needList=function(){const a=[];if(!supOn())return a;dayCat().forEach(x=>{const h=have(x.id);if(x.q>0&&h<x.q){const n=x.q-h;a.push({id:x.id,n:x.n,ic:x.ic,have:h,pack:n,c:Math.max(1,Math.ceil(unitOf(x.id)*n))})}});return a};
 function anNote(){const U=useSt();return U.d?'<p class="fpnote">📊 Mengen aus der Analyse von 22:00 Uhr (+10 % Reserve) – jede Bestellung reicht für 1 Tag.</p>':'<p class="fpnote">📊 Noch keine Analyse – heute um 22:00 Uhr wird dein Verbrauch gemessen. Bis dahin gelten Schätzwerte für 1 Tag.</p>'}
+
+/* ================= Pre-Rolls & High-Effekte je nach Sorte und Stärke ================= */
+const PRE_G=[0.5,0.7,1.0,1.5];
+function strainOf(n){return STRAINS.find(s=>s[1]===n)}
+function hiSt(){return save.hi=save.hi||{l:0,k:'Hybrid',n:''}}
+function hiLvl(){const l=hiSt().l;return l<0.15?0:l<0.5?1:l<1?2:l<1.6?3:4}
+const HINAME=['nüchtern','leicht high','mittel high','stark high','sehr stark high'];
+const HIPROF={Sativa:{spd:0.08,vis:1,wob:1,munch:0.6,thirst:0.6,en:-0.4,em:['😂','✨','🤩','🎶','💭'],th:['✨ Alles ist gerade so spannend!','😂 Warum ist das so lustig?','🎶 Die Musik klingt unglaublich…','💭 Ich hab eine geniale Idee… vergessen.'],gig:1},
+ Hybrid:{spd:0.3,vis:0.8,wob:0.6,munch:0.9,thirst:0.7,en:0.4,em:['😄','😌','🍕','💭'],th:['😄 Angenehm entspannt und gut drauf','🍕 Ein Snack wäre jetzt super…','💭 Hmm… wo wollte ich nochmal hin?'],gig:0.5},
+ Indica:{spd:0.5,vis:0.6,wob:0.25,munch:1.3,thirst:0.8,en:1.2,em:['😌','😴','🍕','🛋️','🍫'],th:['🛋️ Couchlock… am liebsten nur noch liegen','😴 So schön schwer und müde…','🍕 MUNCHIES! Pommes, Brownies, alles!','😌 Totale Entspannung'],gig:0.15},
+ Haschisch:{spd:0.4,vis:0.5,wob:0.3,munch:1.1,thirst:0.9,en:0.9,em:['😌','🍫','😶‍🌫️','💭'],th:['😶‍🌫️ Warmes, schweres Körpergefühl','🍫 Etwas Süsses… jetzt!','😌 Alles ganz langsam heute'],gig:0.2},
+ Wachs:{spd:0.55,vis:1.4,wob:1.1,munch:1,thirst:1.3,en:1,em:['🌀','👽','🤯','😵‍💫'],th:['🤯 Woah… das knallt richtig','🌀 Die Welt dreht sich ein bisschen','👽 Bin ich gerade auf einem anderen Planeten?'],gig:0.4}};
+const prof=()=>HIPROF[hiSt().k]||HIPROF.Hybrid;
+const hs01=()=>Math.min(1,hiSt().l/1.8);
+/* --- Kaufen im Coffeeshop --- */
+{const _r=renderFP;renderFP=function(){_r();if(!FP||FP.kind!=='cs'||FP.tab!=='menu')return;const box=document.getElementById('fpUI'),sit=document.getElementById('fpSit');if(!box||!sit)return;save.pre=save.pre||{};
+  let h='<h4 class="h4d">🚬 Pre-Rolls (fertig gedreht)</h4><p class="fpnote">Sofort rauchbereit – je mehr Gramm und je mehr THC, desto stärker das High. Sativa macht aufgedreht & giggelig, Indica schwer & müde mit Fressflash.</p>';
+  STRAINS.forEach((s,i)=>{if(s[0]==='wax'||!todayHas(i))return;h+=`<div class="strain"><div><b>${s[1]}</b><small>${s[2]} · THC ${s[3]}</small></div><div class="sb">${PRE_G.map(g=>{const c=Math.round((todayPrice(i)*g*1.15+1.5)*2)/2;return`<button data-pr="${i}" data-pg="${g}" data-pc="${c}">${String(g).replace('.',',')} g<br><small>${fmt(c)}</small></button>`}).join('')}</div></div>`});
+  const own=Object.entries(save.pre).filter(e=>e[1]>0);if(own.length)h+=`<p class="fpnote">In deiner Tasche: ${own.map(([k,n])=>{const [nm,g]=k.split('|');return n+'× '+nm+' '+String(g).replace('.',',')+' g'}).join(' · ')}</p>`;
+  sit.insertAdjacentHTML('beforebegin',h);
+  box.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>{const s=STRAINS[+b.dataset.pr],g=+b.dataset.pg,c=+b.dataset.pc;if(!pay(c,'Pre-Roll'))return;const k=s[1]+'|'+g;save.pre[k]=(save.pre[k]||0)+1;snd(880,0.08,'triangle',0.05);toast('🚬 Pre-Roll '+s[1]+' ('+String(g).replace('.',',')+' g) gekauft');persist();renderFP()})}}
+{const _so=smokeOptions7;smokeOptions7=function(){const o=_so();save.pre=save.pre||{};for(const [k,n] of Object.entries(save.pre)){if(!(n>0))continue;const [nm,g]=k.split('|'),s=strainOf(nm);o.splice(1,0,['pre|'+g,'🚬 Pre-Roll · '+nm+' ('+String(g).replace('.',',')+' g)',nm,0,(s?s[2]+' · THC '+s[3]+' · ':'')+'fertig gedreht · noch '+n+'×'])}return o}}
+{const _ub=updBalBtns;updBalBtns=function(){if(BL&&typeof BL.item==='string'&&BL.item.startsWith('pre|')){const g=+BL.item.split('|')[1],k=BL.mat+'|'+g;save.pre=save.pre||{};save.pre[k]=Math.max(0,(save.pre[k]||0)-1);BL.item='joint';BL.g=g;BL.lit=false;BL.burn=0;toast('🚬 Pre-Roll bereit – mit dem Feuerzeug anzünden');persist()}_ub()}}
+/* --- Ziehen = High --- */
+{const pb=document.getElementById('bPuff'),_p=pb.onclick;pb.onclick=function(e){if(BL&&BL.lit&&BL.mat){const s=strainOf(BL.mat);if(s){const thc=parseFloat(s[3])||18,g=BL.g||(BL.item==='joint'?0.7:BL.item==='dab'?0.1:0.3),H=hiSt();H.l=Math.min(2.6,H.l+g*thc/20/10);H.k=s[0]==='wax'?'Wachs':s[2];H.n=s[1];const lv=hiLvl();if(lv>(H.shown||0)){H.shown=lv;setTimeout(()=>toast('🌿 '+HINAME[lv]+' · '+s[1]+' ('+s[2]+')',2200),1000)}}}return _p.call(this,e)}}
+/* --- Wirkung --- */
+{const _nm=needMul;needMul=function(){const b=_nm(),s=hs01();if(s<=0.08)return b;return b*Math.max(0.35,1-prof().spd*s*1.3)}}
+let hiEmo=null,hiEmoT=4,hiThT=12,hiWarn=false;
+{const _u=update;update=function(dt){const px=P.x,py=P.y;_u(dt);if(!save||!save.hi)return;const H=save.hi;if(H.l<=0)return;
+  H.l=Math.max(0,H.l-dt*0.0045);if(H.l<0.15){H.shown=0;hiWarn=false}const s=hs01(),pr=prof();
+  if(save.me&&needsOn&&needsOn()){const M=save.me;M.hunger=Math.max(0,M.hunger-dt*0.05*pr.munch*s);M.thirst=Math.max(0,M.thirst-dt*0.03*pr.thirst*s);M.energy=Math.max(0,Math.min(100,M.energy-dt*0.03*pr.en*s))}
+  if(!P.lock&&s>0.15&&pr.wob>0){const mv=Math.hypot(P.x-px,P.y-py);if(mv>0.2){const a=Math.sin(time*2.2)*pr.wob*s*mv*0.35,nx=P.x+(-(P.y-py)/mv)*a,ny=P.y+((P.x-px)/mv)*a;if(openAt(nx,ny)){P.x=nx;P.y=ny}}}
+  if(s>0.1){hiEmoT-=dt;if(hiEmoT<=0){hiEmoT=(5+Math.random()*7)/Math.max(0.3,s);hiEmo={e:pr.em[Math.floor(Math.random()*pr.em.length)],t:2.4};if(Math.random()<pr.gig*s){[660,780,700,840].forEach((f,i)=>setTimeout(()=>snd(f,0.07,'triangle',0.03),i*90))}}
+    hiThT-=dt;if(hiThT<=0){hiThT=(25+Math.random()*25)/Math.max(0.4,s);if(playing&&!P.lock)toast(pr.th[Math.floor(Math.random()*pr.th.length)],2600)}}
+  if(hiEmo){hiEmo.t-=dt;if(hiEmo.t<=0)hiEmo=null}
+  if(H.l>1.6&&!hiWarn){hiWarn=true;toast('😵‍💫 Sehr stark high – mach langsam: setz dich, trink Wasser, iss etwas',3400)}}}
+/* Bildschirm */
+const mainCv=document.getElementById('c');
+{const _rd=render;render=function(){_rd();if(!mainCv)return;const s=hs01();if(s<=0.08){if(mainCv.dataset.hi){mainCv.style.filter='';mainCv.style.transform='';delete mainCv.dataset.hi}return}
+  const v=prof().vis,t=time;mainCv.dataset.hi=1;mainCv.style.filter=`saturate(${(1+0.9*s*v).toFixed(2)}) hue-rotate(${(Math.sin(t*0.45)*22*s*v).toFixed(1)}deg) contrast(${(1+0.08*s).toFixed(2)})${s>0.6?` blur(${((s-0.6)*1.6*v).toFixed(2)}px)`:''}`;
+  mainCv.style.transform=`rotate(${(Math.sin(t*0.6)*1.4*s*v).toFixed(2)}deg) scale(${(1+0.04*s).toFixed(3)})`}}
+/* Figur: rote Augen, schwere Lider, Emoji */
+{const _dl=drawLook;drawLook=function(c,x,y,ph,mv,dir,L){_dl(c,x,y,ph,mv,dir,L);if(L!==save.look||!save.hi||save.hi.l<0.15)return;const s=hs01(),bob=mv?Math.abs(Math.cos(ph))*1.3:0,hx=x+dir*0.6,hy=y-bob-56,sk=L.skin;
+  for(const [ex,es] of [[hx+dir*3.1,1],[hx-dir*1.1,0.85]]){ell(c,ex,hy-0.3,1.6*es,1.05,`rgba(230,70,70,${(0.15+0.4*s).toFixed(2)})`);const d=0.25+0.55*s*(prof().en>0?1:0.6);c.fillStyle=shade(sk,-0.05);c.beginPath();c.ellipse(ex,hy-0.3,1.75*es,1.2,0,Math.PI,0);c.lineTo(ex+1.75*es,hy-0.3-1.2+2.4*d);c.lineTo(ex-1.75*es,hy-0.3-1.2+2.4*d);c.closePath();c.fill();c.strokeStyle='#3a2a1e';c.lineWidth=0.35;c.beginPath();c.moveTo(ex-1.6*es,hy-1.5+2.4*d);c.lineTo(ex+1.6*es,hy-1.5+2.4*d);c.stroke()}
+  if(hiEmo){const a=Math.min(1,hiEmo.t);c.globalAlpha=a;c.fillStyle='rgba(255,255,255,.92)';rr(c,hx-9,hy-30-(2.4-hiEmo.t)*3,18,15,7);c.fill();c.font=`11px ${FONT}`;c.textAlign='center';c.textBaseline='middle';c.fillText(hiEmo.e,hx,hy-22.5-(2.4-hiEmo.t)*3);c.globalAlpha=1}}}
+/* Anzeige */
+const hiChip=document.createElement('div');hiChip.id='hiChip';hiChip.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 118px);background:rgba(40,90,40,.88);color:#eaffd8;font:700 12px system-ui,sans-serif;padding:5px 12px;border-radius:14px;z-index:6;pointer-events:none;display:none';document.body.appendChild(hiChip);
+setInterval(()=>{if(!save||!save.hi||hiLvl()===0){hiChip.style.display='none';return}hiChip.style.display='block';hiChip.textContent='🌿 '+HINAME[hiLvl()]+' · '+save.hi.k+(save.hi.n?' ('+save.hi.n+')':'')},700);
+/* Neuer Tag = nüchtern */
+{const _sk=skipToMorning;skipToMorning=function(){const r=_sk.apply(this,arguments);if(save&&save.hi&&save.clock===480){save.hi.l=0;save.hi.shown=0}return r}}
+
+/* ================= Spiegel: Ganzkörper (Schlafzimmer, Umkleiden) & Gesicht (Bäder) ================= */
+const mirOv=document.createElement('div');mirOv.className='ov';mirOv.id='mirOv';mirOv.style.zIndex='46';mirOv.innerHTML='<div class="box"><h2 id="mirT">🪞 Spiegel</h2><canvas id="mirCv" width="560" height="900"></canvas><div id="mirB"></div></div>';document.body.appendChild(mirOv);
+{const st=document.createElement('style');st.textContent='#mirCv{position:static!important;display:block;width:min(78vw,300px);height:auto;margin:0 auto 8px;border-radius:150px 150px 18px 18px;border:7px solid #c9a54a;box-shadow:0 8px 22px rgba(0,0,0,.25),inset 0 0 0 2px #fff6d6}#mirCv.face{border-radius:50%}#mirB .mrow{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:3px 0;border-bottom:1px solid rgba(0,0,0,.06)}#mirB .mrow b{text-align:right}#mirB .mbtns{display:flex;gap:6px;margin:8px 0}#mirB .mbtns .btn{flex:1;margin:0}#hiChip{white-space:nowrap}';document.head.appendChild(st)}
+let MIR=null;
+function nameIn(list,id){const x=list.find(i=>i[0]===id);return x?x[1]:id}
+function openMirror(mode,where){ensureLook2();MIR={mode,dir:1,where:where||'',t:0};renderMirB();mirOv.classList.add('on');let last=performance.now();const loop=now=>{if(!MIR)return;const dt=Math.min(0.05,(now-last)/1000);last=now;MIR.t+=dt;drawMirror();requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+function drawMirror(){const cv=document.getElementById('mirCv'),face=MIR.mode==='face';const H=face?560:900;if(cv.height!==H){cv.height=H}cv.classList.toggle('face',face);const c=cv.getContext('2d'),W=cv.width;c.setTransform(1,0,0,1,0,0);
+  const g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,'#eef4f8');g.addColorStop(0.5,'#d9e6ee');g.addColorStop(1,'#c4d4de');c.fillStyle=g;c.fillRect(0,0,W,H);
+  if(!face){c.fillStyle='rgba(120,100,80,.15)';c.fillRect(0,H*0.78,W,H*0.22)}
+  const L=save.look,dir=MIR.dir,br=Math.sin(MIR.t*1.6)*0.25;
+  if(face){const s=W/21;c.setTransform(s,0,0,s,W/2-(25+dir*0.6)*s,H*0.56-(6+br*0.3)*s);drawLook(c,25,62,0,false,dir,L)}
+  else{const s=H/80;c.setTransform(s,0,0,s,W/2-25*s,H*0.95-62*s);drawLook(c,25,62,0,false,dir,L)}
+  c.setTransform(1,0,0,1,0,0);c.save();c.globalAlpha=0.35;c.fillStyle='#fff';c.beginPath();c.moveTo(W*0.12,0);c.lineTo(W*0.26,0);c.lineTo(W*0.05,H);c.lineTo(-W*0.09,H);c.fill();c.beginPath();c.moveTo(W*0.32,0);c.lineTo(W*0.36,0);c.lineTo(W*0.15,H);c.lineTo(W*0.11,H);c.fill();c.restore()}
+function renderMirB(){const L=save.look,b=document.getElementById('mirB'),face=MIR.mode==='face';document.getElementById('mirT').textContent=face?'🪞 Spiegel · Gesicht':'🪞 Ganzkörperspiegel'+(MIR.where?' · '+MIR.where:'');
+  const R=(k,v)=>`<div class="mrow"><span>${k}</span><b>${v}</b></div>`,sw=c=>`<i style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${c};vertical-align:middle;border:1px solid rgba(0,0,0,.15)"></i>`;
+  let h='<div class="mbtns"><button class="btn s" id="mirTurn">↔ Umdrehen</button><button class="btn s" id="mirMode">'+(face?'🧍 Ganzkörper':'🔍 Gesicht nah')+'</button></div>';
+  const hs=nameIn(HAIRK.concat(HAIRL),L.hs);h+=R('💇 Frisur',hs+' '+sw(L.hair));
+  if(!face){const top=nameIn(CL.top,L.top),dress=['kleid','nachthemd','bademantel','badeanzug'].includes(L.top);h+=R('👕 Oberteil',top+' '+sw(L.shirt));if(!dress)h+=R('👖 Unten',nameIn(CL.bot,L.bot||'hose')+' '+sw(L.pants));h+=R('👟 Schuhe',nameIn(CL.shoe,L.shoe||'sneaker'));h+=R('💍 Accessoire',nameIn(CL.acc,L.acc||'none'));
+    const T=Object.entries(L.tat||{});h+=R('🖋️ Tattoos',T.length?T.map(([k,v])=>nameIn(TAT,v)+' ('+nameIn(TSLOT,k)+')').join(', '):'keine')}
+  const Pi=Object.entries(L.pier||{});h+=R('💍 Piercings',Pi.length?Pi.map(([k,v])=>nameIn(PIER[k][1],v)).join(', '):'keine');
+  const M=L.mu||{},mk=Object.keys(M).filter(k=>!['lnc','sht','lpf'].includes(k));h+=R('💄 Make-up',mk.length?MUP.filter(x=>M[x[0]]!=null&&mk.includes(x[0])).map(x=>x[1].replace(/^[^ ]+ /,'')).join(', '):'ungeschminkt');
+  if(save.hi&&save.hi.l>=0.15)h+=R('🌿 Zustand',HINAME[hiLvl()]+' – rote Augen 👀');
+  h+='<div class="mbtns"><button class="btn s" id="mirStyle">👗 Umziehen</button>'+(face?'<button class="btn s" id="mirMu">💄 Schminken</button>':'')+'</div><button class="btn" id="mirX">Schliessen</button>';b.innerHTML=h;
+  document.getElementById('mirTurn').onclick=()=>{MIR.dir*=-1};document.getElementById('mirMode').onclick=()=>{MIR.mode=face?'body':'face';renderMirB()};
+  document.getElementById('mirStyle').onclick=()=>{closeMirror();openPhone();phonePage('phStyle')};const mu=document.getElementById('mirMu');if(mu)mu.onclick=()=>{closeMirror();openInk('makeup')};
+  document.getElementById('mirX').onclick=closeMirror}
+function closeMirror(){MIR=null;mirOv.classList.remove('on')}
+/* Schlafzimmer: Standspiegel · Bad: Spiegel über dem Lavabo */
+SOBJ.mirror=[1345,250];SOBJ.badspiegel=[1243,672];
+{const _ds=drawSuite;drawSuite=function(c,ents){_ds(c,ents);const X=HS.x,Y=HS.y;
+  ents.push({y:Y+300,f:()=>{softShadow(c,X+1345,Y+300,28,6,0.35);c.fillStyle='#c9a54a';rr(c,X+1322,Y+168,46,128,23);c.fill();const g=c.createLinearGradient(X+1326,Y+172,X+1364,Y+290);g.addColorStop(0,'#f2f7fa');g.addColorStop(1,'#a9c2d2');c.fillStyle=g;rr(c,X+1327,Y+173,36,118,18);c.fill();c.fillStyle='rgba(255,255,255,.5)';c.fillRect(X+1333,Y+185,4,90);c.fillStyle='#8a6a2a';c.fillRect(X+1330,Y+292,4,8);c.fillRect(X+1356,Y+292,4,8);label(c,'Spiegel',X+1345,Y+156,11)}});
+  ents.push({y:Y+699,f:()=>{c.fillStyle='#c9a54a';c.beginPath();c.ellipse(X+1243,Y+672,17,12,0,0,7);c.fill();const g=c.createLinearGradient(X+1230,Y+662,X+1256,Y+682);g.addColorStop(0,'#f2f7fa');g.addColorStop(1,'#a9c2d2');c.fillStyle=g;c.beginPath();c.ellipse(X+1243,Y+672,14,9.5,0,0,7);c.fill()}})}}
+{const _oo=openOfficeUI;openOfficeUI=function(k){if(k==='mirror')return openMirror('body','Schlafzimmer');if(k==='badspiegel')return openMirror('face','Bad');_oo(k)}}
+/* Alle WCs/Bäder: Spiegel-Knopf */
+{const out=document.getElementById('wcOut');if(out&&!document.getElementById('wcMirror')){out.insertAdjacentHTML('beforebegin','<button class="btn s" id="wcMirror">🪞 In den Spiegel schauen</button>');document.getElementById('wcMirror').onclick=()=>openMirror('face','Bad')}}
+/* Umkleidekabinen: Ganzkörperspiegel */
+{const _rc=renderClothes;renderClothes=function(msg){_rc(msg);const x=document.getElementById('clX');if(x&&!document.getElementById('clMir')){x.insertAdjacentHTML('beforebegin','<button class="btn s" id="clMir">🪞 Im Kabinen-Spiegel ansehen</button>');document.getElementById('clMir').onclick=()=>openMirror('body','Umkleidekabine')}}}
 
 /* ================= Start ================= */
 function start(d){
