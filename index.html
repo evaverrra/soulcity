@@ -1445,7 +1445,7 @@ function updAlways(dt){
 /* ---------- Tippen in der Welt ---------- */
 function handleTap(sx,sy){
   if(!playing)return;const wx=cam.x+(sx-W/2)/S,wy=cam.y+(sy-H/2)/S;
-  if(handleTapG(wx,wy)||handleTapDog(wx,wy)||handleTap2(wx,wy)||handleTap3(wx,wy)||handleTap5(wx,wy)||handleTap4(wx,wy))return;
+  if(handleTapATM(wx,wy)||handleTapG(wx,wy)||handleTapDog(wx,wy)||handleTap2(wx,wy)||handleTap3(wx,wy)||handleTap5(wx,wy)||handleTap4(wx,wy))return;
   if(REG.t==='zone'&&isOpen(REG.i)){const z=Z[REG.i],wp=WCZ(z),tx=z.ox+wp[0],ty=z.oy+wp[1];if(dist(wx,wy,tx,ty-30)<40){if(dist(P.x,P.y,tx,ty)>170){toast('Geh näher zur Toilette');return}const d=wcClean(z,'p');if(d.length)toast('Toilette '+d.join(' und ')+' ✓');else if(!supOn()||(have('soap')>0&&have('tp')>0))toast('Die Toilette ist sauber und voll');return}}
   if(REG.t==='mall'){const f=REG.f,bx=MX+222,by=mfy(f)+150;
     if(dist(wx,wy,bx,by)<40){if(dist(P.x,P.y,bx,by+60)>240){toast('Geh näher zum Aufzug');return}callLift(f);return}
@@ -1978,15 +1978,15 @@ function renderPhonePage(id){const now=Date.now();
     if(box.dataset.h!==h){box.innerHTML=h;box.dataset.h=h;box.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>rentRide(b.dataset.r));box.querySelectorAll('[data-ret]').forEach(b=>b.onclick=()=>{save.ride=null;persist();toast('Fahrzeug zurückgegeben');renderPhonePage('phRide')})}}
   if(id==='phBoost'){const box=document.getElementById('boostList');let h='';
     BOOSTS.forEach(B=>{const c=priceOf(B.b);const end=B.k==='help'?(save.boost.h&&save.boost.h.end||0):(save.boost[B.k]||0),act=end>now;
-      h+=`<div class="pc"><div class="pci">${B.ic}</div><div class="pct"><b>${B.n}</b><small>${B.d}</small>${act?`<small class="act">Aktiv: ${mmss(end-now)}</small>`:''}</div><button class="pb" data-b="${B.k}" ${save.money<c?'disabled':''}>${act?'Verlängern':'Kaufen'}<br><small>${fmt(c)}</small></button></div>`});
+      h+=`<div class="pc"><div class="pci">${B.ic}</div><div class="pct"><b>${B.n}</b><small>${B.d}</small>${act?`<small class="act">Aktiv: ${mmss(end-now)}</small>`:''}</div><button class="pb" data-b="${B.k}" ${giro()<c?'disabled':''}>${act?'Verlängern':'Kaufen'}<br><small>${fmt(c)}</small></button></div>`});
     if(box.dataset.h!==h){box.innerHTML=h;box.dataset.h=h;box.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>buyBoost(b.dataset.b))}}
 }
 function rentRide(k){const R=RIDES.find(x=>x.k===k),c=R.b;if(save.money<c)return;save.money-=c;save.ride={k,end:Date.now()+R.min*60000};persist();markDirty();chord();toast(R.n+' gemietet – los geht’s!');phoneEl.classList.remove('on')}
 function buyBoost(k){const B=BOOSTS.find(x=>x.k===k),c=priceOf(B.b),now=Date.now();
   if(k==='help'){if(REG.t!=='zone'){toast('Geh zuerst in einen Garten oder Laden');return}
-    if(save.money<c)return;save.money-=c;const h=save.boost.h;
+    if(!payCard(c,'Boost: '+B.n))return;const h=save.boost.h;
     if(h&&h.end>now&&h.i===REG.i)h.end+=B.min*60000;else{save.boost.h={i:REG.i,end:now+B.min*60000};const z=Z[REG.i];z.helpers=z.helpers.filter(x=>!x.tmp);addHelper(z,P.x+30,P.y);z.helpers[z.helpers.length-1].tmp=1;applyHelperStaff(z)}}
-  else{if(save.money<c)return;save.money-=c;save.boost[k]=Math.max(now,save.boost[k]||0)+B.min*60000}
+  else{if(!payCard(c,'Boost: '+B.n))return;save.boost[k]=Math.max(now,save.boost[k]||0)+B.min*60000}
   persist();markDirty();chord();toast(B.n+' aktiv!');renderPhonePage('phBoost')}
 document.getElementById('bPhone').onclick=openPhone;
 document.getElementById('appStuck').onclick=()=>{phoneEl.classList.remove('on');unstuck()};
@@ -2108,9 +2108,9 @@ function openOfficeUI(k){const T=document.getElementById('oT'),Pp=document.getEl
     Pp.innerHTML=low.length?'<b style="color:#ff6b6b">Das muss bestellt werden:</b>':'Alles ist genug vorrätig. Du kannst trotzdem nachbestellen.';
     const nCost=low.reduce((a,k2)=>a+fillCost(k2)*10,0);
     h=need+(low.length?`<button class="btn" id="oAll" ${save.money<nCost?'disabled':''}>Alles Nötige bestellen · ${fmt(nCost)}</button>`:'');
-    for(let k2=0;k2<8;k2++){if(!save.pets.a[k2])continue;h+=`<button class="lb2" data-f="${k2}" ${save.money<fillCost(k2)*10?'disabled':''}><span class="e">📦</span><span><b>${FOODS[k2]} · 10 Portionen</b><small>Vorrat: ${save.inv['f'+k2]||0}</small></span><em>${fmt(fillCost(k2)*10)}</em></button>`}
+    for(let k2=0;k2<8;k2++){if(!save.pets.a[k2])continue;h+=`<button class="lb2" data-f="${k2}" ${giro()<fillCost(k2)*10?'disabled':''}><span class="e">📦</span><span><b>${FOODS[k2]} · 10 Portionen</b><small>Vorrat: ${save.inv['f'+k2]||0}</small></span><em>${fmt(fillCost(k2)*10)}</em></button>`}
     if(!nAdopt())h+='<p>Sobald du Tiere im Tierheim hast, bestellst du hier ihr Futter.</p>';
-    box.innerHTML=h;const buyF=k2=>{const c=fillCost(k2)*10;if(save.money<c)return false;save.money-=c;save.inv['f'+k2]=(save.inv['f'+k2]||0)+10;return true};
+    box.innerHTML=h;const buyF=k2=>{const c=fillCost(k2)*10;if(!payCard(c,FOODS[k2]))return false;save.inv['f'+k2]=(save.inv['f'+k2]||0)+10;return true};
     box.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{if(buyF(+b.dataset.f)){snd(880,0.08,'triangle',0.05);toast('Geliefert!');persist();openOfficeUI('pc')}});
     const all=document.getElementById('oAll');if(all)all.onclick=()=>{low.forEach(buyF);chord();toast('Bestellung geliefert – das Futter ist im Tierheim');persist();openOfficeUI('pc')}}
   offEl.classList.add('on')}
@@ -2210,13 +2210,13 @@ function openPC(tab){const T=document.getElementById('oT'),Pp=document.getElemen
   Pp.innerHTML=`<div class="tabs"><button class="${tab==='order'?'on':''}" data-t="order">📦 Bestellen</button><button class="${tab==='jobs'?'on':''}" data-t="jobs">👥 Stellen</button><button class="${tab==='tasks'?'on':''}" data-t="tasks">✅ Aufgaben</button></div>`;
   Pp.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>openPC(b.dataset.t));let h='';
   if(tab==='order'){const need=needList(),nCost=need.reduce((a,x)=>a+x.c,0);
-    if(need.length){h+='<div class="needbox"><b>Das muss bestellt werden:</b>';need.forEach(x=>{h+=`<div class="dr"><span>${x.ic} ${x.n}</span><b>${x.have} übrig</b></div>`});h+=`<button class="btn" id="oAll" ${save.money<nCost?'disabled':''}>Alles Nötige bestellen · ${fmt(nCost)}</button></div>`}
+    if(need.length){h+='<div class="needbox"><b>Das muss bestellt werden:</b>';need.forEach(x=>{h+=`<div class="dr"><span>${x.ic} ${x.n}</span><b>${x.have} übrig</b></div>`});h+=`<button class="btn" id="oAll" ${giro()<nCost?'disabled':''}>💳 Alles Nötige bestellen · ${fmt(nCost)}</button></div>`}
     else h+='<p>✓ Alles ist genug vorrätig.</p>';
     h+='<h4 class="h4d">Katalog</h4>';
     const cat=SUP.map(x=>Object.assign({id:x.k},x));for(let i=8;i<Z.length;i++)if(isOpen(i))cat.push({id:'w'+i,n:'Ware: '+SHOPS[ZONES[i].sh].n,pack:100,c:wareCost(i),ic:'📦',d:SHOPS[ZONES[i].sh].cat+' – damit werden die Regale aufgefüllt.'});for(let k=0;k<8;k++)if(save.pets.a[k])cat.push({id:'f'+k,n:FOODS[k],pack:10,c:fillCost(k)*10,ic:'🦴',d:'Für '+PETD[k].n+' ('+PETD[k].a+')'});
-    cat.forEach((x,i)=>{h+=`<button class="lb2" data-i="${i}" ${save.money<x.c?'disabled':''}><span class="e">${x.ic}</span><span><b>${x.n} · ${x.pack} Stück</b><small>${x.d} Vorrat: ${have(x.id)}</small></span><em>${fmt(x.c)}</em></button>`});
+    h+=`<p class="fpnote">💳 Bezahlt wird mit Karte vom Privatkonto: <b>${fmt(giro())}</b>. Bargeld zahlst du am 🏧 Geldautomaten ein.</p>`;cat.forEach((x,i)=>{h+=`<button class="lb2" data-i="${i}" ${giro()<x.c?'disabled':''}><span class="e">${x.ic}</span><span><b>${x.n} · ${x.pack} Stück</b><small>${x.d} Vorrat: ${have(x.id)}</small></span><em>${fmt(x.c)}</em></button>`});
     box.innerHTML=h;box.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(buyItem(cat[+b.dataset.i])){snd(880,0.08,'triangle',0.05);toast('Geliefert!');persist();openPC('order')}});
-    const all=document.getElementById('oAll');if(all)all.onclick=()=>{need.forEach(buyItem);chord();toast('Alles geliefert!');persist();openPC('order')}}
+    const all=document.getElementById('oAll');if(all)all.onclick=()=>{if(giro()<nCost){payCard(nCost);return}need.forEach(buyItem);chord();toast('Alles geliefert!');persist();openPC('order')}}
   else if(tab==='tasks'){const t=taskList();h=t.length?'<p>Alles, was gerade zu tun ist:</p>'+t.map(x=>`<div class="lb2"><span class="e">${x[0]}</span><span><b>${x[1]}</b><small>${x[2]}</small></span></div>`).join(''):'<p>✓ Keine offenen Aufgaben – alles läuft!</p>';box.innerHTML=h}
   else{const pos=openPositions();
     if(!pos.length)h='<p>✓ Alle Stellen sind besetzt.</p>';
@@ -3303,6 +3303,57 @@ const _render16=render;render=function(){_render16();if(!TIP||tipBox.style.displ
 {const play=document.getElementById('bPlay');if(play){play.insertAdjacentHTML('beforebegin','<label class="hchk" style="color:#fff;justify-content:center;margin:0 0 10px"><input type="checkbox" id="pTips"> Erklär-Bläschen anzeigen</label>');const cb=document.getElementById('pTips');cb.checked=!save.tipsOff;cb.onchange=()=>{save.tipsOff=!cb.checked;if(cb.checked)save.tipsSeen={};persist()}}}
 const _fill16=fillName;fillName=function(){_fill16();const cb=document.getElementById('pTips');if(cb)cb.checked=!save.tipsOff};
 {const st=document.createElement('style');st.textContent='#tipBox{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 22px);width:min(360px,90vw);z-index:70;background:#fffdf3;border:3px solid #ffd23f;border-radius:20px;padding:12px 14px;box-shadow:0 6px 0 #0003;font-weight:600;color:#2b3a1f;font-size:15px;line-height:1.35}#tipBox:after{content:"💡";position:absolute;top:-16px;left:14px;font-size:22px}.tipRow{display:flex;align-items:center;gap:8px;margin-top:10px}.tipRow span{flex:1;text-align:center;font-size:12px;color:#7a8a6a}#tipOk{background:#ffd23f;color:#5a3a00;font-weight:800;border-radius:12px;padding:8px 14px;border:none;font-size:15px}#tipOff{background:none;border:none;color:#7a8a6a;font-size:12px;text-decoration:underline}';document.head.appendChild(st)}
+
+/* ================= Bank: Privatkonto, Sparkonto, Geldautomaten, Kartenzahlung ================= */
+function bank(){if(!save.bank)save.bank={giro:0,spar:0,tx:[]};const B=save.bank;B.giro=+B.giro||0;B.spar=+B.spar||0;B.tx=B.tx||[];return B}
+function btx(t,a){const B=bank();B.tx.unshift({t,a:Math.round(a),d:(save.day||0)+1,h:hhmm(save.clock)});if(B.tx.length>25)B.tx.length=25}
+const giro=()=>bank().giro;
+function payCard(c,what){const B=bank();if(B.giro<c){toast('💳 Karte abgelehnt – zu wenig auf dem Privatkonto. Zahl Bargeld am 🏧 Geldautomaten ein.',3000);snd(180,0.25,'square',0.04);return false}B.giro-=c;btx('💳 '+(what||'Kartenzahlung'),-c);upBankHud();return true}
+buyItem=function(it){if(!payCard(it.c,it.n))return false;save.inv[it.id]=(save.inv[it.id]||0)+it.pack;return true};
+/* HUD: Konto-Anzeige unter dem Bargeld */
+const bankHud=document.createElement('div');bankHud.id='bankHud';document.body.appendChild(bankHud);
+function upBankHud(){const B=bank();bankHud.innerHTML='💳 '+fmt(B.giro);bankHud.style.display=(playing&&!document.querySelector('.ov.on'))?'block':'none'}
+setInterval(upBankHud,500);
+/* Geldautomaten überall */
+const ATMC={};
+function atmSpot(){const key=REG.t+':'+(REG.i??'')+':'+(REG.f??'');if(key in ATMC)return ATMC[key];let p=null;
+  try{if(REG.t==='zone'){const z=Z[REG.i];p={x:z.ox+BINZ[0]+52,y:z.oy+BINZ[1]-4}}
+  else{const t=REG.t,b=t==='plaza'?PLZ:t==='street'?STR:t==='gg'?GG:t==='pets'?PETR:t==='office'?OFR:t==='hl'?HL:t==='hc'?HC:t==='hs'?HS:t==='mall'?{x:MX,y:mfy(REG.f||0),w:MW,h:880}:regBounds();const FY=[];for(let f=0.9;f>0.14;f-=0.03)FY.push(f);outer:for(const fy of FY)for(let lx=70;lx<b.w-40;lx+=24){const x=b.x+lx,y=b.y+b.h*fy;if(openAt(x,y)&&openAt(x,y+24)&&openAt(x+26,y)&&openAt(x-26,y)){p={x,y};break outer}}}}catch(e){p=null}
+  ATMC[key]=p;return p}
+function drawATM(c,x,y){softShadow(c,x,y+4,22,7,0.35);c.fillStyle='#2b3a55';rr(c,x-17,y-54,34,58,6);c.fill();c.fillStyle='#e30613';rr(c,x-17,y-54,34,12,5);c.fill();c.fillStyle='#fff';c.font=`800 8px ${FONT}`;c.textAlign='center';c.textBaseline='middle';c.fillText('BANK',x,y-48);
+  c.fillStyle='#7fd1ff';rr(c,x-11,y-38,22,14,2);c.fill();c.fillStyle='#c8ccd2';for(let r=0;r<3;r++)for(let k=0;k<3;k++){rr(c,x-10+k*7,y-20+r*5,5,3,1);c.fill()}c.fillStyle='#111';rr(c,x-9,y-4,18,3,1);c.fill();label(c,'🏧 Geldautomat',x,y-66,10)}
+const _render17=render;render=function(){_render17();const p=atmSpot();if(!p)return;if(Math.abs(p.x-cam.x)>W/S||Math.abs(p.y-cam.y)>H/S)return;cx.setTransform(DPR*S,0,0,DPR*S,DPR*(W/2-cam.x*S),DPR*(H/2-cam.y*S));drawATM(cx,p.x,p.y)};
+function handleTapATM(wx,wy){const p=atmSpot();if(!p||dist(wx,wy,p.x,p.y-26)>42)return false;if(dist(P.x,P.y,p.x,p.y)>160){toast('Geh näher zum Geldautomaten');return true}openATM();return true}
+const atmOv=document.createElement('div');atmOv.className='ov';atmOv.id='atm';atmOv.innerHTML='<div class="box"><h2>🏧 Geldautomat</h2><div id="atmBody"></div></div>';document.body.appendChild(atmOv);
+function openATM(){renderATM();atmOv.classList.add('on');snd(660,0.08,'sine',0.04)}
+function renderATM(msg){const B=bank();let h=`<div class="atmScr">${msg?`<div class="atmMsg">${msg}</div>`:''}<div class="dr"><span>💵 Bargeld (dabei)</span><b>${fmt(save.money)}</b></div><div class="dr"><span>💳 Privatkonto</span><b>${fmt(B.giro)}</b></div></div>`;
+  const amts=[100,1000,10000,100000];
+  h+=`<h4 class="h4d">Einzahlen</h4><div class="atmG">${amts.map(a=>`<button class="pb" data-in="${a}" ${save.money<a?'disabled':''}>${fmt(a)}</button>`).join('')}<button class="pb wide" data-in="all" ${save.money<1?'disabled':''}>Alles einzahlen · ${fmt(Math.floor(save.money))}</button></div>`;
+  h+=`<h4 class="h4d">Abheben</h4><div class="atmG">${amts.map(a=>`<button class="pb" data-out="${a}" ${B.giro<a?'disabled':''}>${fmt(a)}</button>`).join('')}</div><button class="btn s" id="atmX">Karte entnehmen</button>`;
+  const body=document.getElementById('atmBody');body.innerHTML=h;
+  body.querySelectorAll('[data-in]').forEach(b=>b.onclick=()=>{const a=b.dataset.in==='all'?Math.floor(save.money):+b.dataset.in;if(a<1||save.money<a)return;save.money-=a;bank().giro+=a;btx('🏧 Einzahlung',a);snd(520,0.06,'triangle',0.05);setTimeout(()=>snd(780,0.08,'triangle',0.05),90);persist();markDirty();renderATM('✓ '+fmt(a)+' eingezahlt')});
+  body.querySelectorAll('[data-out]').forEach(b=>b.onclick=()=>{const a=+b.dataset.out,B2=bank();if(B2.giro<a)return;B2.giro-=a;save.money+=a;btx('🏧 Bargeldbezug',-a);snd(440,0.1,'triangle',0.05);persist();markDirty();renderATM('✓ '+fmt(a)+' abgehoben')});
+  document.getElementById('atmX').onclick=()=>{atmOv.classList.remove('on');playing=true}}
+/* E-Banking App */
+{const hb=document.querySelector('[data-app="boost"]');if(hb)hb.insertAdjacentHTML('afterend','<button class="app" data-app2="phBank"><i style="background:linear-gradient(135deg,#e30613,#8b0010)">🏦</i>E-Banking</button>');
+ const pg=document.getElementById('phStyle');if(pg)pg.insertAdjacentHTML('afterend','<div class="phpage" id="phBank"><button class="pback" data-back>‹ Zurück</button><h2>🏦 E-Banking</h2><div id="bankBox"></div></div>');
+ const nb=document.querySelector('[data-app2="phBank"]');if(nb)nb.onclick=()=>phonePage('phBank');const bk=document.querySelector('#phBank [data-back]');if(bk)bk.onclick=()=>phonePage('phHome')}
+function renderBank(msg){const B=bank(),box=document.getElementById('bankBox');const oldIn=document.getElementById('bkAmt'),oldV=oldIn?oldIn.value:'';
+  let h=(msg?`<div class="atmMsg">${msg}</div>`:'')+`<div class="bkCard g"><small>Privatkonto · Karte 💳</small><b>${fmt(B.giro)}</b></div><div class="bkCard s"><small>Sparkonto · 1 % Zins pro Tag</small><b>${fmt(B.spar)}</b></div><div class="bkCard c"><small>Bargeld dabei 💵 (am Geldautomaten einzahlen)</small><b>${fmt(save.money)}</b></div>`;
+  h+=`<h4 class="h4d">Überweisung</h4><input id="bkAmt" type="number" inputmode="numeric" min="1" placeholder="Betrag" class="bkIn"><div class="atmG"><button class="pb" id="bkToS">Privat → Spar</button><button class="pb" id="bkToG">Spar → Privat</button><button class="pb" id="bkAllS">Alles aufs Sparkonto</button><button class="pb" id="bkAllG">Alles aufs Privatkonto</button></div>`;
+  h+=`<h4 class="h4d">Letzte Buchungen</h4>`+(B.tx.length?B.tx.slice(0,12).map(t=>`<div class="dr"><span>${t.t}<small style="display:block;color:#7a8a6a">Tag ${t.d} · ${t.h}</small></span><b style="color:${t.a<0?'#c0392b':'#2f8f2a'}">${t.a<0?'−':'+'}${fmt(Math.abs(t.a))}</b></div>`).join(''):'<p class="fpnote">Noch keine Buchungen.</p>');
+  h=h.replace(/class="h4d"/g,'class="h4d" style="color:#fff"');if(!msg&&box.dataset.h===h)return;box.dataset.h=msg?'':h;box.innerHTML=h;if(oldV&&!msg)document.getElementById('bkAmt').value=oldV;const amt=()=>Math.floor(+document.getElementById('bkAmt').value||0);
+  const mv=(from,to,a,label)=>{const B2=bank();if(a<1){renderBank('Bitte einen Betrag eingeben');return}if(B2[from]<a){renderBank('Nicht genug Guthaben');return}B2[from]-=a;B2[to]+=a;btx(label,to==='spar'?-a:a);snd(700,0.08,'triangle',0.05);persist();renderBank('✓ '+fmt(a)+' überwiesen')};
+  document.getElementById('bkToS').onclick=()=>mv('giro','spar',amt(),'↪ Übertrag aufs Sparkonto');
+  document.getElementById('bkToG').onclick=()=>mv('spar','giro',amt(),'↩ Übertrag vom Sparkonto');
+  document.getElementById('bkAllS').onclick=()=>mv('giro','spar',Math.floor(bank().giro),'↪ Übertrag aufs Sparkonto');
+  document.getElementById('bkAllG').onclick=()=>mv('spar','giro',Math.floor(bank().spar),'↩ Übertrag vom Sparkonto')}
+const _rpp17=renderPhonePage;renderPhonePage=function(id){if(id==='phBank'){renderBank();return}_rpp17(id)};
+/* Sparzins am Tagesende */
+const _eod17=endOfDay;endOfDay=function(){_eod17();const B=bank();const z=Math.floor(B.spar*0.01);if(z>0){B.spar+=z;B.tx.unshift({t:'💰 Zins Sparkonto',a:z,d:(save.day||0)+1,h:'22:00'});const list=document.getElementById('dList');if(list)list.insertAdjacentHTML('beforeend',`<div class="dr"><span>🏦 Zins auf dem Sparkonto (1 %)</span><b>+${fmt(z)}</b></div>`)}};
+TIPS.bank=[['Neu: 🏦 Bankkonto! Einkäufe am PC (Kassenrollen, WC-Papier, Ware …) und Boosts bezahlst du nur noch mit Karte 💳',null],['Dein verdientes Geld ist Bargeld 💵 – zahl es an einem 🏧 Geldautomaten ein. Die stehen überall, z. B. neben den Abfalleimern.',null],['In der Handy-App 🏦 E-Banking überweist du zwischen Privat- und Sparkonto. Das Sparkonto bringt 1 % Zins pro Tag.',null]];
+setInterval(()=>{try{if(save&&!save.tipsOff&&!(save.tipsSeen&&save.tipsSeen.bank)&&!TIP&&playing&&!document.querySelector('.ov.on')&&save.name)showTips('bank')}catch(e){}},1500);
+{const st=document.createElement('style');st.textContent='#bankHud{position:fixed;top:calc(env(safe-area-inset-top) + 62px);right:calc(env(safe-area-inset-right) + 12px);z-index:4;background:#fff;color:#8b0010;font-weight:800;font-size:13px;padding:5px 10px;border-radius:12px;box-shadow:0 2px 0 #0002;display:none}.atmScr{background:#0f2a44;color:#bfe3ff;border-radius:14px;padding:10px 12px;margin:6px 0}.atmScr .dr{color:#e6f3ff}.atmScr .dr b{color:#fff}.atmMsg{background:#d6ffe2;color:#1d5c27;border-radius:10px;padding:6px 10px;font-weight:700;margin-bottom:6px}.atmG{display:grid;grid-template-columns:1fr 1fr;gap:8px}.atmG .pb{margin:0}.atmG .pb.wide{grid-column:1/3}.bkCard{border-radius:16px;padding:12px 14px;margin:8px 0;color:#fff}.bkCard small{display:block;opacity:.85;font-size:12px}.bkCard b{font-size:22px}.bkCard.g{background:linear-gradient(135deg,#e30613,#8b0010)}.bkCard.s{background:linear-gradient(135deg,#2f8f2a,#185c15)}.bkCard.c{background:linear-gradient(135deg,#6b7280,#374151)}.bkIn{width:100%;box-sizing:border-box;padding:10px;border-radius:12px;border:2px solid #cfe3c2;font-size:16px;margin-bottom:8px}';document.head.appendChild(st)}
 
 /* ================= Start ================= */
 function start(d){
