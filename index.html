@@ -98,7 +98,7 @@ button{font:inherit;cursor:pointer;border:0}
 <div class="ov on" id="menu">
   <h1>Gartenparadies</h1>
   <p>Gärten, Einkaufszentrum, Tierheim & Büro – ernten, verkaufen, Team führen</p>
-  <div id="play"><input id="pName" maxlength="16" placeholder="Dein Name" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:17px;font-weight:600;font-family:inherit;padding:12px 14px;border-radius:14px;border:2px solid #cfe3c2;margin-bottom:10px;text-align:center"><input id="pYear" type="number" inputmode="numeric" min="1900" max="2030" placeholder="Geburtsjahr (z. B. 1995)" autocomplete="off"><button class="btn" id="bPlay">Spielen</button><p id="verTag" style="text-align:center;color:#fff;opacity:.7;font-size:12px;margin:8px 0 0">Version 31 · Mehr Adoptionen</p></div>
+  <div id="play"><input id="pName" maxlength="16" placeholder="Dein Name" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:17px;font-weight:600;font-family:inherit;padding:12px 14px;border-radius:14px;border:2px solid #cfe3c2;margin-bottom:10px;text-align:center"><input id="pYear" type="number" inputmode="numeric" min="1900" max="2030" placeholder="Geburtsjahr (z. B. 1995)" autocomplete="off"><button class="btn" id="bPlay">Spielen</button><p id="verTag" style="text-align:center;color:#fff;opacity:.7;font-size:12px;margin:8px 0 0">Version 32 · Empfehlungen</p></div>
   <h3>Deine Figur</h3>
   <div id="avRow"><div id="avs"><button class="av" data-a="m"><canvas width="144" height="144"></canvas><span>Mann</span></button><button class="av" data-a="f"><canvas width="144" height="144"></canvas><span>Frau</span></button></div></div>
   <h3>Gebiete – tippen zum Hinreisen</h3>
@@ -3789,6 +3789,31 @@ const _dzs25=drawZoneStaff;drawZoneStaff=function(cx2,z,ents){_dzs25(cx2,z,ents)
 function handleTapFit(wx,wy){if(REG.t!=='zone')return false;const z=Z[REG.i];if(!z||!hasFit(z))return false;const U=fitSt(z);
   for(let k=0;k<3;k++){if(Math.abs(wx-cabX(z,k))<46&&wy>z.oy+FY-10&&wy<z.oy+FY+95){if(U[k]<FUSES){toast('Kabine '+(k+1)+': '+U[k]+'/3 Mal benutzt – noch sauber');return true}if(dist(P.x,P.y,cabX(z,k),cabFront(z))>140){toast('Geh näher zur Kabine');return true}U[k]=0;snd(700,0.15,'triangle',0.05);floatTxt(cabX(z,k),z.oy+FY,'✨ Selbst geputzt','#d6ffe2');persist();return true}}return false}
 {const _tl25=taskList;taskList=function(){const a=_tl25();for(const z of Z){if(!z||!hasFit(z)||!isOpen(z.i))continue;const U=fitSt(z),n=U.filter(u=>u>=FUSES).length;if(n)a.unshift(['🧹','Umkleide putzen · '+placeName(z.i),n+' Kabine(n) schmutzig'+(save.staff[z.i]&&save.staff[z.i].cl?' (Reinigungskraft ist dran)':' – Reinigungskraft einstellen oder selbst antippen')])}return a}}
+
+/* ================= Empfehlungen in den PC-Aufgaben ================= */
+function recReason(n){const t=n.toLowerCase();
+  if(/kass/.test(t))return['💰','Kassiert schneller – mehr Umsatz pro Minute'];
+  if(/gärtner|helfer|pflück|ernte/.test(t))return['🌱','Arbeitet für dich, auch wenn du weg bist'];
+  if(/regal|lager|stand|feld|beet|baum|tisch|theke/.test(t))return['📈','Mehr Ware & Kunden – höhere Tageseinnahmen'];
+  if(/gehege/.test(t))return['🐾','Neue Tierart: mehr Adoptionen & Zubehör-Verkäufe'];
+  if(/parkplatz/.test(t))return['🅿️','Bringt laufend Parkgebühren'];
+  if(/mieten/.test(t))return['🏬','Neuer Laden = neue Einnahmequelle'];
+  if(/og eröffnen|stockwerk/.test(t))return['⬆️','Schaltet 5 neue Läden frei'];
+  if(/pfleger|tierärzt|futterautomat/.test(t))return['🩺','Tiere bleiben zufrieden – weniger Arbeit für dich'];
+  if(/einkaufszentrum|tierheim|büro/.test(t))return['🏗️','Grosser Ausbau – öffnet einen neuen Bereich'];
+  return['✨','Bringt mehr Einnahmen']}
+function recommendations(){const all=allUnlocks().filter(x=>x[3]&&x[3].c>0),budget=(save.money||0)+giro();
+  const pri=n=>{const t=n.toLowerCase();return /kass|gärtner|helfer/.test(t)?0:/mieten|gehege|og eröffnen/.test(t)?1:/parkplatz|regal|lager|stand/.test(t)?2:3};
+  const aff=all.filter(x=>x[3].c<=budget).sort((a,b)=>pri(a[1])-pri(b[1])||a[3].c-b[3].c).slice(0,4);
+  const next=all.filter(x=>x[3].c>budget).sort((a,b)=>a[3].c-b[3].c)[0];return{aff,next,budget}}
+{const _opc26=openPC;openPC=function(tab){_opc26(tab);if(tab!=='tasks')return;const box=document.getElementById('oList');if(!box)return;const R=recommendations();
+  let h=`<div class="recBox"><h4 class="h4d">⭐ Empfehlungen für dich</h4><p class="fpnote">Verfügbar: 💵 ${fmt(save.money)} · 💳 ${fmt(giro())}</p>`;
+  if(!R.aff.length)h+='<p class="fpnote">Gerade reicht das Geld für keine Freischaltung – spar auf das nächste Ziel.</p>';
+  R.aff.forEach((x,i)=>{const r=recReason(x[1]);h+=`<button class="lb2 rec" data-rec="${i}"><span class="e">${r[0]}</span><span><b>${x[1].replace('Freischalten: ','')}</b><small>${r[1]} · ${x[2].split(' · ')[0]}</small></span><em>${fmt(x[3].c)}</em></button>`});
+  if(R.next){const r=recReason(R.next[1]),miss=R.next[3].c-R.budget;h+=`<div class="lb2 recNext"><span class="e">🎯</span><span><b>Nächstes Sparziel: ${R.next[1].replace('Freischalten: ','')}</b><small>${r[1]} · noch ${fmt(miss)} sparen</small></span><em>${fmt(R.next[3].c)}</em></div>`}
+  h+='</div>';box.insertAdjacentHTML('afterbegin',h);
+  box.querySelectorAll('[data-rec]').forEach(b=>b.onclick=()=>{const x=R.aff[+b.dataset.rec];if(!x)return;const A=x[3];askConfirm(x[1].replace('Freischalten: ',''),recReason(x[1])[1]+'. Jetzt freischalten? Wähle 💳 Karte oder 💵 Bar.',A.c,()=>{A.run();persist();setTimeout(()=>{if(offEl.classList.contains('on'))openPC('tasks')},300)})})}}
+{const st=document.createElement('style');st.textContent='.recBox{background:linear-gradient(135deg,#fff8dc,#fff1c2);border:2px solid #ffd23f;border-radius:16px;padding:8px 10px 4px;margin-bottom:12px}.lb2.rec{background:#fff;border-color:#ffd23f}.lb2.recNext{opacity:.85;background:#f6f1e3}';document.head.appendChild(st)}
 
 /* ================= Start ================= */
 function start(d){
