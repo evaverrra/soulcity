@@ -98,7 +98,7 @@ button{font:inherit;cursor:pointer;border:0}
 <div class="ov on" id="menu">
   <h1>Gartenparadies</h1>
   <p>Gärten, Einkaufszentrum, Tierheim & Büro – ernten, verkaufen, Team führen</p>
-  <div id="play"><input id="pName" maxlength="16" placeholder="Dein Name" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:17px;font-weight:600;font-family:inherit;padding:12px 14px;border-radius:14px;border:2px solid #cfe3c2;margin-bottom:10px;text-align:center"><input id="pYear" type="number" inputmode="numeric" min="1900" max="2030" placeholder="Geburtsjahr (z. B. 1995)" autocomplete="off"><button class="btn" id="bPlay">Spielen</button><p id="verTag" style="text-align:center;color:#fff;opacity:.7;font-size:12px;margin:8px 0 0">Version 21 · E-Banking</p></div>
+  <div id="play"><input id="pName" maxlength="16" placeholder="Dein Name" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:17px;font-weight:600;font-family:inherit;padding:12px 14px;border-radius:14px;border:2px solid #cfe3c2;margin-bottom:10px;text-align:center"><input id="pYear" type="number" inputmode="numeric" min="1900" max="2030" placeholder="Geburtsjahr (z. B. 1995)" autocomplete="off"><button class="btn" id="bPlay">Spielen</button><p id="verTag" style="text-align:center;color:#fff;opacity:.7;font-size:12px;margin:8px 0 0">Version 22 · Grachtengasse & ☰-Menü</p></div>
   <h3>Deine Figur</h3>
   <div id="avRow"><div id="avs"><button class="av" data-a="m"><canvas width="144" height="144"></canvas><span>Mann</span></button><button class="av" data-a="f"><canvas width="144" height="144"></canvas><span>Frau</span></button></div></div>
   <h3>Gebiete – tippen zum Hinreisen</h3>
@@ -1186,9 +1186,9 @@ function guide(){
 const PLZ={x:0,y:4*ZH,w:2*ZW,h:ZH};
 const MX=3000,MW=2600,MFH=760,mfy=f=>f*900;
 const PETR={x:3000,y:4000,w:1600,h:1000};
-const MALLC=200000,PETC=100000,PARKC=[30000,90000,250000,700000,2000000,6000000],FLOORC=[0,4000000,50000000,300000],CAREC=[60000,250000,900000],VETC=400000,AUTOC=1500000;
-const RENT=j=>j<15?Math.round(150000*Math.pow(1.55,j)/1000)*1000:Math.round(120000*Math.pow(1.3,j-15)/1000)*1000;
-const ADOPT=k=>Math.round(20000*Math.pow(1.7,k)/1000)*1000;
+const MALLC=120000,PETC=50000,PARKC=[15000,45000,120000,320000,900000,2500000],FLOORC=[0,1500000,15000000,150000],CAREC=[20000,70000,220000],VETC=90000,AUTOC=250000;
+const RENT=j=>j<15?Math.round(90000*Math.pow(1.5,j)/1000)*1000:Math.round(70000*Math.pow(1.3,j-15)/1000)*1000;
+const ADOPT=k=>Math.round(12000*Math.pow(1.6,k)/1000)*1000;
 const TOYC=k=>Math.round(ADOPT(k)*0.4/100)*100;
 const DON=k=>12*Math.pow(1.6,k);
 const fillCost=k=>Math.max(50,Math.round(ADOPT(k)*0.006/10)*10);
@@ -1976,17 +1976,17 @@ function renderPhonePage(id){const now=Date.now();
     RIDES.forEach(R=>{const c=R.b,act=r&&r.k===R.k;h+=`<div class="pc"><div class="pci">${R.ic}</div><div class="pct"><b>${R.n}</b><small>Tempo ×${R.m} · ${R.min} Min</small></div>`+
       (act?`<button class="pb on" data-ret="1">Zurückgeben<br><small>${mmss(r.end-now)}</small></button>`:`<button class="pb" data-r="${R.k}" ${save.money<c?'disabled':''}>Mieten<br><small>${fmt(c)}</small></button>`)+`</div>`});
     if(box.dataset.h!==h){box.innerHTML=h;box.dataset.h=h;box.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>rentRide(b.dataset.r));box.querySelectorAll('[data-ret]').forEach(b=>b.onclick=()=>{save.ride=null;persist();toast('Fahrzeug zurückgegeben');renderPhonePage('phRide')})}}
-  if(id==='phBoost'){const box=document.getElementById('boostList');let h='';
+  if(id==='phBoost'){const box=document.getElementById('boostList');let h=payToggle();
     BOOSTS.forEach(B=>{const c=priceOf(B.b);const end=B.k==='help'?(save.boost.h&&save.boost.h.end||0):(save.boost[B.k]||0),act=end>now;
-      h+=`<div class="pc"><div class="pci">${B.ic}</div><div class="pct"><b>${B.n}</b><small>${B.d}</small>${act?`<small class="act">Aktiv: ${mmss(end-now)}</small>`:''}</div><button class="pb" data-b="${B.k}" ${giro()<c?'disabled':''}>${act?'Verlängern':'Kaufen'}<br><small>${fmt(c)}</small></button></div>`});
+      h+=`<div class="pc"><div class="pci">${B.ic}</div><div class="pct"><b>${B.n}</b><small>${B.d}</small>${act?`<small class="act">Aktiv: ${mmss(end-now)}</small>`:''}</div><button class="pb" data-b="${B.k}" ${!canPay(c)?'disabled':''}>${act?'Verlängern':'Kaufen'}<br><small>${fmt(c)}</small></button></div>`});
     if(box.dataset.h!==h){box.innerHTML=h;box.dataset.h=h;box.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>buyBoost(b.dataset.b))}}
 }
 function rentRide(k){const R=RIDES.find(x=>x.k===k),c=R.b;if(save.money<c)return;save.money-=c;save.ride={k,end:Date.now()+R.min*60000};persist();markDirty();chord();toast(R.n+' gemietet – los geht’s!');phoneEl.classList.remove('on')}
 function buyBoost(k){const B=BOOSTS.find(x=>x.k===k),c=priceOf(B.b),now=Date.now();
   if(k==='help'){if(REG.t!=='zone'){toast('Geh zuerst in einen Garten oder Laden');return}
-    if(!payCard(c,'Boost: '+B.n))return;const h=save.boost.h;
+    if(!pay(c,'Boost: '+B.n))return;const h=save.boost.h;
     if(h&&h.end>now&&h.i===REG.i)h.end+=B.min*60000;else{save.boost.h={i:REG.i,end:now+B.min*60000};const z=Z[REG.i];z.helpers=z.helpers.filter(x=>!x.tmp);addHelper(z,P.x+30,P.y);z.helpers[z.helpers.length-1].tmp=1;applyHelperStaff(z)}}
-  else{if(!payCard(c,'Boost: '+B.n))return;save.boost[k]=Math.max(now,save.boost[k]||0)+B.min*60000}
+  else{if(!pay(c,'Boost: '+B.n))return;save.boost[k]=Math.max(now,save.boost[k]||0)+B.min*60000}
   persist();markDirty();chord();toast(B.n+' aktiv!');renderPhonePage('phBoost')}
 document.getElementById('bPhone').onclick=openPhone;
 document.getElementById('appStuck').onclick=()=>{phoneEl.classList.remove('on');unstuck()};
@@ -2108,9 +2108,9 @@ function openOfficeUI(k){const T=document.getElementById('oT'),Pp=document.getEl
     Pp.innerHTML=low.length?'<b style="color:#ff6b6b">Das muss bestellt werden:</b>':'Alles ist genug vorrätig. Du kannst trotzdem nachbestellen.';
     const nCost=low.reduce((a,k2)=>a+fillCost(k2)*10,0);
     h=need+(low.length?`<button class="btn" id="oAll" ${save.money<nCost?'disabled':''}>Alles Nötige bestellen · ${fmt(nCost)}</button>`:'');
-    for(let k2=0;k2<8;k2++){if(!save.pets.a[k2])continue;h+=`<button class="lb2" data-f="${k2}" ${giro()<fillCost(k2)*10?'disabled':''}><span class="e">📦</span><span><b>${FOODS[k2]} · 10 Portionen</b><small>Vorrat: ${save.inv['f'+k2]||0}</small></span><em>${fmt(fillCost(k2)*10)}</em></button>`}
+    for(let k2=0;k2<8;k2++){if(!save.pets.a[k2])continue;h+=`<button class="lb2" data-f="${k2}" ${!canPay(fillCost(k2)*10)?'disabled':''}><span class="e">📦</span><span><b>${FOODS[k2]} · 10 Portionen</b><small>Vorrat: ${save.inv['f'+k2]||0}</small></span><em>${fmt(fillCost(k2)*10)}</em></button>`}
     if(!nAdopt())h+='<p>Sobald du Tiere im Tierheim hast, bestellst du hier ihr Futter.</p>';
-    box.innerHTML=h;const buyF=k2=>{const c=fillCost(k2)*10;if(!payCard(c,FOODS[k2]))return false;save.inv['f'+k2]=(save.inv['f'+k2]||0)+10;return true};
+    box.innerHTML=h;const buyF=k2=>{const c=fillCost(k2)*10;if(!pay(c,FOODS[k2]))return false;save.inv['f'+k2]=(save.inv['f'+k2]||0)+10;return true};
     box.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{if(buyF(+b.dataset.f)){snd(880,0.08,'triangle',0.05);toast('Geliefert!');persist();openOfficeUI('pc')}});
     const all=document.getElementById('oAll');if(all)all.onclick=()=>{low.forEach(buyF);chord();toast('Bestellung geliefert – das Futter ist im Tierheim');persist();openOfficeUI('pc')}}
   offEl.classList.add('on')}
@@ -2210,14 +2210,14 @@ function openPC(tab){const T=document.getElementById('oT'),Pp=document.getElemen
   Pp.innerHTML=`<div class="tabs"><button class="${tab==='order'?'on':''}" data-t="order">📦 Bestellen</button><button class="${tab==='jobs'?'on':''}" data-t="jobs">👥 Stellen</button><button class="${tab==='tasks'?'on':''}" data-t="tasks">✅ Aufgaben</button></div>`;
   Pp.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>openPC(b.dataset.t));let h='';
   if(tab==='order'){const need=needList(),nCost=need.reduce((a,x)=>a+x.c,0);
-    if(need.length){h+='<div class="needbox"><b>Das muss bestellt werden:</b>';need.forEach(x=>{h+=`<div class="dr"><span>${x.ic} ${x.n}</span><b>${x.have} übrig</b></div>`});h+=`<button class="btn" id="oAll" ${giro()<nCost?'disabled':''}>💳 Alles Nötige bestellen · ${fmt(nCost)}</button></div>`}
+    if(need.length){h+='<div class="needbox"><b>Das muss bestellt werden:</b>';need.forEach(x=>{h+=`<div class="dr"><span>${x.ic} ${x.n}</span><b>${x.have} übrig</b></div>`});h+=`<button class="btn" id="oAll" ${!canPay(nCost)?'disabled':''}>💳 Alles Nötige bestellen · ${fmt(nCost)}</button></div>`}
     else h+='<p>✓ Alles ist genug vorrätig.</p>';
     h+='<h4 class="h4d">Katalog</h4>';
     const cat=SUP.map(x=>Object.assign({id:x.k},x));for(let i=8;i<Z.length;i++)if(isOpen(i))cat.push({id:'w'+i,n:'Ware: '+SHOPS[ZONES[i].sh].n,pack:100,c:wareCost(i),ic:'📦',d:SHOPS[ZONES[i].sh].cat+' – damit werden die Regale aufgefüllt.'});for(let k=0;k<8;k++)if(save.pets.a[k])cat.push({id:'f'+k,n:FOODS[k],pack:10,c:fillCost(k)*10,ic:'🦴',d:'Für '+PETD[k].n+' ('+PETD[k].a+')'});
-    h+=`<p class="fpnote">💳 Bezahlt wird mit Karte vom Privatkonto: <b>${fmt(giro())}</b>. Bargeld zahlst du am 🏧 Geldautomaten ein.</p>`;cat.forEach((x,i)=>{h+=`<button class="lb2" data-i="${i}" ${giro()<x.c?'disabled':''}><span class="e">${x.ic}</span><span><b>${x.n} · ${x.pack} Stück</b><small>${x.d} Vorrat: ${have(x.id)}</small></span><em>${fmt(x.c)}</em></button>`});
+    h+=payToggle();cat.forEach((x,i)=>{h+=`<button class="lb2" data-i="${i}" ${!canPay(x.c)?'disabled':''}><span class="e">${x.ic}</span><span><b>${x.n} · ${x.pack} Stück</b><small>${x.d} Vorrat: ${have(x.id)}</small></span><em>${fmt(x.c)}</em></button>`});
     box.innerHTML=h;box.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(buyItem(cat[+b.dataset.i])){snd(880,0.08,'triangle',0.05);toast('Geliefert!');persist();openPC('order')}});
-    const all=document.getElementById('oAll');if(all)all.onclick=()=>{if(giro()<nCost){payCard(nCost);return}need.forEach(buyItem);chord();toast('Alles geliefert!');persist();openPC('order')}}
-  else if(tab==='tasks'){const t=taskList();h=t.length?'<p>Alles, was gerade zu tun ist:</p>'+t.map(x=>`<div class="lb2"><span class="e">${x[0]}</span><span><b>${x[1]}</b><small>${x[2]}</small></span></div>`).join(''):'<p>✓ Keine offenen Aufgaben – alles läuft!</p>';box.innerHTML=h}
+    const all=document.getElementById('oAll');if(all)all.onclick=()=>{if(!canPay(nCost)){pay(nCost);return}need.forEach(buyItem);chord();toast('Alles geliefert!');persist();openPC('order')}}
+  else if(tab==='tasks'){const t=taskList();h=t.length?'<p>Alles, was gerade zu tun ist:</p>'+t.map((x,i)=>x[3]?`<button class="lb2" data-tk="${i}"><span class="e">${x[0]}</span><span><b>${x[1]}</b><small>${x[2]} · antippen zum Freischalten</small></span><em>${fmt(x[3].c)}</em></button>`:`<div class="lb2"><span class="e">${x[0]}</span><span><b>${x[1]}</b><small>${x[2]}</small></span></div>`).join(''):'<p>✓ Keine offenen Aufgaben – alles läuft!</p>';TASKS_CACHE=t;box.innerHTML=h}
   else{const pos=openPositions();
     if(!pos.length)h='<p>✓ Alle Stellen sind besetzt.</p>';
     else{h='<p>Offene Stellen in all deinen Gebieten. Tippe, um Bewerbungen anzusehen.</p>';pos.forEach((x,i)=>{h+=`<button class="lb2" data-j="${i}" ${save.money<x.c?'disabled':''}><span class="e">${x.job==='mg'?'👔':x.job==='cl'?'🧹':x.job==='dr'?'🚜':'🧑‍🌾'}</span><span><b>${JOBS[x.job].n}</b><small>${x.where}</small></span><em>${fmt(x.c)}</em></button>`})}
@@ -2743,7 +2743,7 @@ function openSmokePick(){const box=document.getElementById('smokePick'),o=smokeO
   document.getElementById('spX').onclick=()=>{box.style.display='none'}}
 function drawCSInterior(c,W2,H2){const g=c.createLinearGradient(0,0,0,H2*0.6);g.addColorStop(0,'#2a1d12');g.addColorStop(1,'#5a4028');c.fillStyle=g;c.fillRect(0,0,W2,H2*0.62);
   for(let i=0;i<3;i++){const lx=W2*(0.2+i*0.3),lg=c.createRadialGradient(lx,H2*0.05,4,lx,H2*0.12,H2*0.25);lg.addColorStop(0,'rgba(255,190,110,.5)');lg.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=lg;c.fillRect(0,0,W2,H2*0.5);ell(c,lx,H2*0.05,14,6,'#ffcf8a')}
-  c.fillStyle='#1d1d1d';rr(c,W2*0.55,H2*0.12,W2*0.38,H2*0.22,6);c.fill();c.fillStyle='#ffcf3a';c.font=`700 ${Math.round(H2*0.02)}px ${FONT}`;c.textAlign='center';c.fillText('DE GROENE KAT',W2*0.74,H2*0.15);c.font=`600 ${Math.round(H2*0.014)}px ${FONT}`;c.textAlign='left';todayList().slice(0,8).forEach((ii,i)=>{const s=STRAINS[ii];c.fillStyle='#9fe07a';c.fillText(s[1],W2*0.57,H2*(0.18+i*0.019));c.fillStyle='#fff';c.textAlign='right';c.fillText(fmt(todayPrice(ii)),W2*0.91,H2*(0.18+i*0.019));c.textAlign='left'});
+  c.fillStyle='#1d1d1d';rr(c,W2*0.55,H2*0.12,W2*0.38,H2*0.22,6);c.fill();c.fillStyle='#ffcf3a';c.font=`700 ${Math.round(H2*0.02)}px ${FONT}`;c.textAlign='center';c.fillText(CSDEF[CSV].n,W2*0.74,H2*0.15);c.font=`600 ${Math.round(H2*0.014)}px ${FONT}`;c.textAlign='left';todayList().slice(0,8).forEach((ii,i)=>{const s=STRAINS[ii];c.fillStyle='#9fe07a';c.fillText(s[1],W2*0.57,H2*(0.18+i*0.019));c.fillStyle='#fff';c.textAlign='right';c.fillText(fmt(todayPrice(ii)),W2*0.91,H2*(0.18+i*0.019));c.textAlign='left'});
   c.fillStyle='#3f9b35';ell(c,W2*0.12,H2*0.45,W2*0.08,H2*0.1,'#3f7f2a');c.fillStyle='#7a4a24';c.fillRect(W2*0.09,H2*0.5,W2*0.06,H2*0.08);
   c.fillStyle='#6b4423';c.fillRect(W2*0.2,H2*0.42,W2*0.3,H2*0.04);c.fillStyle='rgba(255,255,255,.08)';for(let i=0;i<5;i++){c.beginPath();c.arc(W2*(0.25+i*0.12),H2*(0.3+Math.sin(i)*0.04),26,0,7);c.fill()}}
 /* ---- Auto: Radio & Mini-Karte ---- */
@@ -2802,7 +2802,7 @@ function handleTap3(wx,wy){
   for(let i=0;i<TSTOPS.length;i++){if(!stopOpen(i))continue;const [x,y]=stopPos(i);const reg=region(x,y);if(reg.t!==REG.t)continue;if(reg.t==='zone'&&REG.i!==reg.i)continue;if(dist(wx,wy,x,y-30)<50){if(dist(P.x,P.y,x,y)>230){toast('Geh näher zur Haltestelle');return true}openTram(i);return true}}
   return false}
 function updGG(dt){if(REG.t!=='gg')return;const tpOK=!(P.tpCd>0),ly=P.y-GG.y;doorStep('gh',dist(P.x,P.y,GG.x+GGD.head,GG.y+210)<110,dt);doorStep('gc',dist(P.x,P.y,GG.x+GGD.cs,GG.y+210)<110,dt);
-  if(tpOK&&!P.lock&&ly<216){if(Math.abs(P.x-(GG.x+GGD.head))<45){P.y=GG.y+250;openFP('head')}else if(Math.abs(P.x-(GG.x+GGD.cs))<45){P.y=GG.y+250;openFP('cs')}}}
+  if(tpOK&&!P.lock&&ly<216){if(Math.abs(P.x-(GG.x+GGD.head))<45){P.y=GG.y+250;openFP('head')}else if(Math.abs(P.x-(GG.x+GGD.cs))<45){P.y=GG.y+250;CSV=0;openFP('cs')}}}
 const _ubb=updBalBtns;updBalBtns=function(){_ubb();document.getElementById('bJoint').style.display='none';document.getElementById('bCig').textContent='🔥 Was rauchen?'};
 document.getElementById('bCig').onclick=openSmokePick;
 document.getElementById('dRadio').onclick=()=>setRadio((radioI+1)%RADIO.length);
@@ -2942,12 +2942,12 @@ const _fpDraw=fpDraw;fpDraw=function(){_fpDraw();if(!FP||FP.kind!=='cs')return;c
 STRAINS.push(['weed','Blue Dream','Hybrid','21 %','Blaubeere, süss, Kräuter',13],['weed','Purple Haze','Sativa','18 %','Traube, Beeren, erdig',12],['weed','Jack Herer','Sativa','20 %','Kiefer, Zitrus, würzig',13],['weed','Girl Scout Cookies','Hybrid','24 %','Minze, Keks, süss',15],['weed','AK-47','Hybrid','20 %','erdig, blumig, sauer',11],['weed','Skunk #1','Hybrid','17 %','klassisch skunkig, süss',10],
   ['hash','Lebanese Gold','Haschisch','20 %','mild, nussig, Gewürze',14],['hash','Caramelo','Haschisch','24 %','Karamell, weich, süss',17],['wax','Crumble Mango','Wachs','72 %','Mango, tropisch',48]);
 const dayRand=n=>{const x=Math.sin(((save.day||0)+1)*9301.7+n*49297.3)*233280;return x-Math.floor(x)};
-let menuDay=-1,menuSet=null,menuSpecial=-1;
-function todayList(){if(menuDay===(save.day||0)&&menuSet)return menuSet;menuDay=save.day||0;const per={weed:8,hash:4,wax:2},out=[];
-  for(const cat of ['weed','hash','wax']){const ids=STRAINS.map((s,i)=>i).filter(i=>STRAINS[i][0]===cat).sort((a,b)=>dayRand(a)-dayRand(b)).slice(0,per[cat]);out.push(...ids)}
-  menuSet=out;menuSpecial=out[Math.floor(dayRand(999)*out.length)];return out}
+let menuDay=-1,menuSet=null,menuSpecial=-1;let menuShopV=-1;
+function todayList(){const cv=(typeof CSV==='number'?CSV:0);if(menuDay===(save.day||0)&&menuSet&&menuShopV===cv)return menuSet;menuDay=save.day||0;menuShopV=cv;const per=(typeof CSDEF!=='undefined'?CSDEF[cv].per:{weed:8,hash:4,wax:2}),out=[];
+  for(const cat of ['weed','hash','wax']){const ids=STRAINS.map((s,i)=>i).filter(i=>STRAINS[i][0]===cat).sort((a,b)=>dayRand(a+cv*53)-dayRand(b+cv*53)).slice(0,per[cat]);out.push(...ids)}
+  menuSet=out;menuSpecial=out[Math.floor(dayRand(999+cv*7)*out.length)];return out}
 const todayHas=i=>todayList().includes(i);
-function todayPrice(i){todayList();const b=STRAINS[i][5];let p=Math.round(b*(0.9+0.25*dayRand(i+100)));if(i===menuSpecial)p=Math.max(1,Math.round(p*0.8));return p}
+function todayPrice(i){todayList();const b=STRAINS[i][5]*(typeof CSDEF!=='undefined'?CSDEF[CSV].pf:1);let p=Math.round(b*(0.9+0.25*dayRand(i+100+CSV*11)));if(i===menuSpecial)p=Math.max(1,Math.round(p*0.8));return p}
 /* ================= Essen & Trinken: hinsetzen oder direkt ================= */
 const RESTMENU={
  15:[['☕','Cappuccino',4.5,0,25,25],['🌹','Rosen-Limonade',5,0,40,5]],
@@ -2967,17 +2967,17 @@ function renderEat(){const box=document.getElementById('fpUI'),E=FP.eat,it=E.it,
   const b=document.getElementById('eBite');if(b)b.onclick=()=>{if(E.left<=0)return;E.left--;E.t0=FP.t;const f=1/E.n,M=save.me;M.hunger=Math.min(100,M.hunger+it[3]*f);M.thirst=Math.min(100,M.thirst+it[4]*f);M.energy=Math.min(100,M.energy+it[5]*f);snd(drink?500:300,0.12,'sine',0.04,drink?0.8:1.4);persist();renderEat()};
   document.getElementById('eUp').onclick=()=>{FP.eat=null;renderFP()}}
 const _renderFP9=renderFP;renderFP=function(){if(FP&&FP.eat){renderEat();return}
-  if(FP&&FP.kind==='rest'){if(FP.sh===undefined)FP.sh=restSh;const box=document.getElementById('fpUI'),M=(RESTMENU[FP.sh]||[]).filter(f=>isAdult()||!/wein|bier/i.test(f[1]));let h=`<h4 class="h4d">${SHOPS[FP.sh].n} · Speisekarte</h4><p class="fpnote">Hunger ${Math.round(save.me.hunger)} · Durst ${Math.round(save.me.thirst)} · Energie ${Math.round(save.me.energy)}</p>`;
+  if(FP&&FP.kind==='rest'){if(FP.sh===undefined)FP.sh=restSh;const box=document.getElementById('fpUI'),M=(RESTMENU[FP.sh]||[]).filter(f=>isAdult()||!/wein|bier/i.test(f[1]));let h=`<h4 class="h4d">${restInfo(FP.sh).n} · Speisekarte</h4><p class="fpnote">Hunger ${Math.round(save.me.hunger)} · Durst ${Math.round(save.me.thirst)} · Energie ${Math.round(save.me.energy)}</p>`;
     M.forEach((f,i)=>{h+=`<button class="lb2" data-r="${i}" ${save.money<f[2]?'disabled':''}><span class="e">${f[0]}</span><span><b>${f[1]}</b><small>${f[3]?'Hunger +'+f[3]+' ':''}${f[4]?'Durst +'+f[4]+' ':''}${f[5]?'Energie +'+f[5]:''}</small></span><em>${f[2].toFixed(2)}</em></button>`});
     h+=`<button class="btn s" id="fpOut">↩ Zurück</button>`;box.innerHTML=h;box.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{renderFP();eatChoice(M[+b.dataset.r],document.getElementById('fpUI'))});document.getElementById('fpOut').onclick=closeFP;return}
   _renderFP9();
-  if(FP&&FP.kind==='cs'&&FP.tab==='menu'){const p=document.querySelector('#fpUI .fpnote');if(p)p.insertAdjacentHTML('afterend',`<p class="fpnote">📅 Tagesmenü · Tag ${(save.day||0)+1} – wechselt jeden Morgen. ⭐ Tagesangebot: <b>${STRAINS[menuSpecial]?STRAINS[menuSpecial][1]:''}</b> (−20 %)</p>`)}
+  if(FP&&FP.kind==='cs'&&FP.tab==='menu'){const p=document.querySelector('#fpUI .fpnote');if(p)p.insertAdjacentHTML('afterend',`<p class="fpnote">🌿 <b>${CSDEF[CSV].n}</b> · 📅 Tagesmenü · Tag ${(save.day||0)+1} – wechselt jeden Morgen. ⭐ Tagesangebot: <b>${STRAINS[menuSpecial]?STRAINS[menuSpecial][1]:''}</b> (−20 %)</p>`)}
   if(FP&&FP.kind==='cs'&&FP.tab==='food'){document.querySelectorAll('#fpUI [data-f]').forEach(b=>{const it=CSFOOD[+b.dataset.f];b.onclick=()=>{renderFP();eatChoice(it,document.getElementById('fpUI'))}})}};
 let restSh=21;function openRest(sh){restSh=sh;openFP('rest');FP.kind='rest';FP.sh=sh;renderFP()}
 const _fpDraw9=fpDraw;fpDraw=function(){const W2=fcv.clientWidth,H2=fcv.clientHeight,c=fcv.getContext('2d');
   if(FP.kind==='rest'){c.setTransform(DPR,0,0,DPR,0,0);const g=c.createLinearGradient(0,0,0,H2*0.45);g.addColorStop(0,'#5a3a22');g.addColorStop(1,'#8a5a3a');c.fillStyle=g;c.fillRect(0,0,W2,H2);
     for(let i=0;i<3;i++){const lx=W2*(0.2+i*0.3),lg=c.createRadialGradient(lx,H2*0.04,4,lx,H2*0.1,H2*0.25);lg.addColorStop(0,'rgba(255,200,130,.5)');lg.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=lg;c.fillRect(0,0,W2,H2*0.45);ell(c,lx,H2*0.04,14,6,'#ffcf8a')}
-    const S0=SHOPS[FP.sh];c.fillStyle=S0.bc;rr(c,W2*0.2,H2*0.06,W2*0.6,H2*0.06,10);c.fill();c.fillStyle=S0.bt;c.font=`700 ${Math.round(H2*0.03)}px ${FONT}`;c.textAlign='center';c.textBaseline='middle';c.fillText(S0.n,W2/2,H2*0.09);
+    const S0=restInfo(FP.sh);c.fillStyle=S0.bc;rr(c,W2*0.2,H2*0.06,W2*0.6,H2*0.06,10);c.fill();c.fillStyle=S0.bt;c.font=`700 ${Math.round(H2*0.03)}px ${FONT}`;c.textAlign='center';c.textBaseline='middle';c.fillText(S0.n,W2/2,H2*0.09);
     for(let i=0;i<4;i++){const tx=W2*(0.15+i*0.23);c.fillStyle='#d9c9a8';c.beginPath();c.ellipse(tx,H2*0.3,W2*0.08,H2*0.02,0,0,7);c.fill();c.fillStyle='#3a2a1a';c.fillRect(tx-2,H2*0.3,4,H2*0.08)}
     c.fillStyle='#6b4423';c.fillRect(0,H2*0.4,W2,H2*0.6)}
   else _fpDraw9();
@@ -3029,7 +3029,7 @@ eatChoice=function(it,box){const cs=FP&&FP.kind==='cs';const h=`<div class="need
   document.getElementById('eNow').onclick=()=>{if(save.money<it[2])return;save.money-=it[2];const M=save.me;M.hunger=Math.min(100,M.hunger+it[3]);M.thirst=Math.min(100,M.thirst+it[4]);M.energy=Math.min(100,M.energy+it[5]);toast(it[0]+' '+it[1]+' – direkt verputzt, '+nm()+'!');persist();renderFP()}};
 /* --- Restaurant-Tisch --- */
 function renderTable(){const box=document.getElementById('fpUI');const M=save.me;
-  let h=`<h4 class="h4d">🪑 Dein Tisch · ${SHOPS[FP.sh]?SHOPS[FP.sh].n:''}</h4><p class="fpnote">Tippe oben direkt auf ein Essen oder Getränk – oder hier unten. Hunger ${Math.round(M.hunger)} · Durst ${Math.round(M.thirst)}</p><div class="tchips">`;
+  let h=`<h4 class="h4d">🪑 Dein Tisch · ${restInfo(FP.sh)?restInfo(FP.sh).n:''}</h4><p class="fpnote">Tippe oben direkt auf ein Essen oder Getränk – oder hier unten. Hunger ${Math.round(M.hunger)} · Durst ${Math.round(M.thirst)}</p><div class="tchips">`;
   TABLE.forEach((T,i)=>{h+=`<button class="tchip" data-tb="${i}">${T.it[0]} ${T.drink?'Schluck':'Bissen'}<small>${T.left}/${T.n}</small></button>`});
   if(!TABLE.length)h+=`<p class="fpnote">Der Tisch ist leer.</p>`;
   h+=`</div><button class="btn" id="tMore">➕ Noch etwas bestellen</button><button class="btn s" id="tUp">Aufstehen${TABLE.length?' (Rest stehen lassen)':''}</button>`;box.innerHTML=h;
@@ -3355,6 +3355,108 @@ TIPS.bank=[['Neu: 🏦 Bankkonto! Einkäufe am PC (Kassenrollen, WC-Papier, Ware
 setInterval(()=>{try{if(save&&!save.tipsOff&&!(save.tipsSeen&&save.tipsSeen.bank)&&!TIP&&playing&&!document.querySelector('.ov.on')&&save.name)showTips('bank')}catch(e){}},1500);
 {const st=document.createElement('style');st.textContent='#bankHud{position:fixed;top:calc(env(safe-area-inset-top) + 62px);right:calc(env(safe-area-inset-right) + 12px);z-index:4;background:#fff;color:#8b0010;font-weight:800;font-size:13px;padding:5px 10px;border-radius:12px;box-shadow:0 2px 0 #0002;display:none}.atmScr{background:#0f2a44;color:#bfe3ff;border-radius:14px;padding:10px 12px;margin:6px 0}.atmScr .dr{color:#e6f3ff}.atmScr .dr b{color:#fff}.atmMsg{background:#d6ffe2;color:#1d5c27;border-radius:10px;padding:6px 10px;font-weight:700;margin-bottom:6px}.atmG{display:grid;grid-template-columns:1fr 1fr;gap:8px}.atmG .pb{margin:0}.atmG .pb.wide{grid-column:1/3}.bkCard{border-radius:16px;padding:12px 14px;margin:8px 0;color:#fff}.bkCard small{display:block;opacity:.85;font-size:12px}.bkCard b{font-size:22px}.bkCard.g{background:linear-gradient(135deg,#e30613,#8b0010)}.bkCard.s{background:linear-gradient(135deg,#2f8f2a,#185c15)}.bkCard.c{background:linear-gradient(135deg,#6b7280,#374151)}.bkIn{width:100%;box-sizing:border-box;padding:10px;border-radius:12px;border:2px solid #cfe3c2;font-size:16px;margin-bottom:8px}';document.head.appendChild(st)}
 
+/* ================= Bezahlart wählen (Karte oder Bargeld) ================= */
+const canPay=c=>(save.payPref==='cash'?save.money:giro())>=c;
+function pay(c,what){if(save.payPref==='cash'){if(save.money<c){toast('💵 Zu wenig Bargeld – wechsle auf 💳 Karte oder hol Geld am 🏧',2600);return false}save.money-=c;return true}return payCard(c,what)}
+function payToggle(){const p=save.payPref==='cash'?'cash':'card';return `<div class="payT"><span>Bezahlen mit:</span><button data-pay="card" class="${p==='card'?'on':''}">💳 Karte · ${fmt(giro())}</button><button data-pay="cash" class="${p==='cash'?'on':''}">💵 Bar · ${fmt(save.money)}</button></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pay]');if(!b)return;save.payPref=b.dataset.pay;persist();if(offEl.classList.contains('on'))openPC('order');const bl=document.getElementById('boostList');if(bl){bl.dataset.h='';renderPhonePage('phBoost')}},true);
+buyItem=function(it){if(!pay(it.c,it.n))return false;save.inv[it.id]=(save.inv[it.id]||0)+it.pack;return true};
+/* Bestätigungsfenster: zusätzlich „💳 Karte“ */
+{const y=document.getElementById('cfmY');const cb=document.createElement('button');cb.id='cfmCard';cb.className=y.className;cb.textContent='💳 Karte';y.parentNode.insertBefore(cb,y);
+ const cost=()=>cfmCustom?cfmCustom.cost:(padAsk&&!padAsk.hidden?padRem(padAsk):0);
+ cb.onclick=()=>{const c=cost();if(c<=0)return;if(giro()<c){toast('💳 Zu wenig auf dem Privatkonto');return}bank().giro-=c;btx('💳 Freischaltung',-c);save.money+=c;const yb=document.getElementById('cfmY');yb.disabled=false;yb.onclick()};
+ setInterval(()=>{if(!cfmEl.classList.contains('on'))return;const c=cost();cb.style.display=c>0?'':'none';cb.disabled=giro()<c;cb.textContent='💳 Karte · '+fmt(giro());const yb=document.getElementById('cfmY');if(c>0)yb.textContent='💵 Bar · '+fmt(save.money)},200)}
+/* ================= Günstigere Freischaltungen ================= */
+const _pads18=pads;pads=function(z){return _pads18(z).map(p=>{if(!p._d){p.c=Math.max(10,Math.round(p.c*0.7/10)*10);p._d=1}return p})};
+/* ================= Aufgaben am PC: direkt freischalten ================= */
+allUnlocks=function(){const a=[],M=save.mall,PS=save.pets;
+  for(let i=0;i<Z.length;i++){const z=Z[i];if(!isOpen(i)||!z.plants)continue;pads(z).forEach(p=>{const rem=Math.max(0,p.c-(z.st.paid[p.id]||0));a.push(['🔓','Freischalten: '+p.name,placeName(i)+' · '+fmt(rem),{c:rem,run:()=>{z.st.paid[p.id]=p.c;buy(z,p)}}])})}
+  if(plazaOpen()){const sp=(k,extra,name)=>()=>spBuy(Object.assign({k,x:P.x,y:P.y,name},extra));
+    if(!M.b)a.push(['🛍️','Einkaufszentrum bauen','Vorplatz · '+fmt(MALLC),{c:MALLC,run:sp('mall',{},'Einkaufszentrum')}]);
+    if(!PS.b)a.push(['🐾','Tierheim eröffnen','Vorplatz · '+fmt(PETC),{c:PETC,run:sp('pets',{},'Tierheim')}]);
+    if(!save.office)a.push(['💼','Büro eröffnen','Vorplatz · '+fmt(OFFC),{c:OFFC,run:sp('office',{},'Büro')}]);
+    const n=parkN();if(n<6)a.push(['🅿️','Parkplatz P'+(n+1),'Vorplatz · '+fmt(PARKC[n]),{c:PARKC[n],run:sp('park',{n},'Parkplatz')}]);
+    if(M.b)for(let f=1;f<4;f++)if(!floorOpen(f))a.push(['⬆️',floorName(f)+' eröffnen','Einkaufszentrum · '+fmt(FLOORC[f]),{c:FLOORC[f],run:sp('floor',{n:f},floorName(f))}]);
+    for(let j=0;j<25;j++){if(isOpen(8+j))continue;const f=Math.floor(j/5);if(j<20&&(!M.b||!floorOpen(f)))continue;a.push(['🏬','Mieten: '+SHOPS[j].n+' ('+SHOPS[j].cat+')',(j<20?'Einkaufszentrum '+floorName(f):'Hauptstrasse')+' · '+fmt(RENT(j)),{c:RENT(j),run:sp('rent',{j},SHOPS[j].n)}])}
+    if(PS.b){const n2=nAdopt();if(n2<8)a.push(['🐶',PETD[n2].n+' aufnehmen','Tierheim · '+fmt(ADOPT(n2)),{c:ADOPT(n2),run:()=>{spBuy({k:'adopt',n:n2,x:P.x,y:P.y,name:PETD[n2].n});if(PA.length)initPets()}}]);
+      if(PS.care<3&&n2>0)a.push(['🧑‍⚕️','Pfleger '+(PS.care+1),'Tierheim · '+fmt(CAREC[PS.care]),{c:CAREC[PS.care],run:sp('care',{},'Pfleger')}]);
+      if(!PS.vet&&n2>1)a.push(['🩺','Tierärztin','Tierheim · '+fmt(VETC),{c:VETC,run:sp('vet',{},'Tierärztin')}]);
+      if(!PS.auto&&n2>2)a.push(['🥣','Futterautomat','Tierheim · '+fmt(AUTOC),{c:AUTOC,run:sp('auto',{},'Futterautomat')}])}}
+  if(save.open<8)a.push(['🌱','Nächster Garten: '+ZONES[save.open].n,'Tor in „'+ZONES[save.open-1].n+'“ kaufen (dort freischalten)']);
+  return a};
+let TASKS_CACHE=[];
+/* ================= Grachtengasse: mehr Läden ================= */
+GG.w=2400;
+const CSDEF=[{n:'DE GROENE KAT',pf:1,per:{weed:8,hash:4,wax:2}},{n:'TULPENRAUSCH',pf:0.9,per:{weed:10,hash:2,wax:1}},{n:'KANAAL 7',pf:1.05,per:{weed:5,hash:6,wax:2}},{n:'PARADISO VERDE',pf:1.25,per:{weed:7,hash:3,wax:4}}];
+let CSV=0,menuShop=-1;
+const GGX=[{x:160,w:260,t:'rest',id:'koffie',n:'KOFFIEHUIS',sub:'Kaffee · Apfeltaart · Stroopwafels',bg:'#6b3d22',sg:'#f4d6a0',tc:'#3a1f0f'},
+ {x:725,w:240,t:'cs',id:1,n:'COFFEESHOP TULPENRAUSCH',sub:'Viel Gras · günstig',bg:'#7a1f3d',sg:'#ff8fb1',tc:'#3a0a1a'},
+ {x:1300,w:280,t:'cs',id:2,n:'COFFEESHOP KANAAL 7',sub:'Hasch-Spezialist',bg:'#1f3a5a',sg:'#7fd1ff',tc:'#0d1f33'},
+ {x:1600,w:240,t:'souv',n:'SOUVENIRS',sub:'Holzschuhe · Tulpen · Merch',bg:'#e8671c',sg:'#fff2d6',tc:'#7a2e00'},
+ {x:1900,w:280,t:'cs',id:3,n:'COFFEESHOP PARADISO VERDE',sub:'Premium · Wachs & Hasch',bg:'#2a2a2a',sg:'#c6ff6b',tc:'#1a2a00'},
+ {x:2200,w:260,t:'rest',id:'friet',n:'FRIETKOT',sub:'Pommes · Kroketten · Bitterballen',bg:'#ffd23f',sg:'#c0392b',tc:'#fff'}];
+const GGREST={koffie:{n:'Koffiehuis',bc:'#6b3d22',bt:'#f4d6a0'},friet:{n:'Frietkot',bc:'#ffd23f',bt:'#c0392b'}};
+const restInfo=k=>SHOPS[k]||GGREST[k]||{n:'Restaurant',bc:'#333',bt:'#fff'};
+RESTMENU.koffie=[['☕','Koffie verkeerd',4.5,0,30,25],['🍰','Apfeltaart mit Sahne',7,35,0,5],['🧇','Stroopwafel',3.5,20,0,10],['🥪','Tosti Käse-Schinken',8,40,0,0],['🧃','Frischer O-Saft',5,5,40,0],['🫖','Pfefferminztee',4,0,40,5]];
+RESTMENU.friet=[['🍟','Patat mit Mayo',6,35,0,0],['🍟','Patat speciaal',7.5,40,0,0],['🥖','Kroket-Brötchen',5,35,0,0],['🧆','Bitterballen (6)',7,35,0,0],['🌭','Frikandel',4.5,30,0,0],['🥤','Cola',4,0,40,10],['🍺','Bier',5.5,0,25,0]];
+const SOUV=[['👟','Holzschuhe (Klompen)',35,'klomp'],['🌷','Tulpenzwiebeln-Set',12,'tulpz'],['🧲','Kühlschrank-Magnet',5,'magnet'],['👕','Amsterdam-Shirt',25,'shirt_ams'],['🧀','Gouda-Käse',18,'gouda'],['🚲','Mini-Fahrrad-Modell',22,'bikem'],['🌿','Hanf-Lollies (ohne THC)',6,'lolli']];
+function drawGGShop(c,X,Y,g,i){const hx=X+g.x-g.w/2;c.fillStyle=g.bg;c.fillRect(hx,Y+20,g.w,180);c.fillStyle=g.sg;rr(c,hx+14,Y+30,g.w-28,38,8);c.fill();c.fillStyle=g.tc;c.font=`800 ${g.n.length>18?12:16}px ${FONT}`;c.textAlign='center';c.textBaseline='middle';c.fillText(g.n,hx+g.w/2,Y+49);
+  c.fillStyle='rgba(255,230,170,.55)';c.fillRect(hx+14,Y+92,g.w/2-50,80);c.fillRect(hx+g.w/2+36,Y+92,g.w/2-50,80);c.fillStyle='#fff';c.font=`600 10px ${FONT}`;c.fillText(g.sub,hx+g.w/2,Y+80);
+  if(g.t==='cs'){c.fillStyle='#3f9b35';for(const px of [hx+34,hx+g.w-34]){ell(c,px,Y+150,12,16,'#3f9b35');c.fillStyle='#8a5a3a';c.fillRect(px-6,Y+160,12,12);c.fillStyle='#3f9b35'}}
+  else if(g.t==='souv'){['👟','🌷','🧀','🚲'].forEach((e,k)=>{c.font=`18px ${FONT}`;c.fillText(e,k<2?hx+30+k*30:hx+g.w-90+(k-2)*30,Y+135)})}
+  else{c.font=`20px ${FONT}`;c.fillText(g.id==='friet'?'🍟':'☕',hx+40,Y+135);c.fillText(g.id==='friet'?'🧆':'🧇',hx+g.w-40,Y+135)}
+  doorFront(c,X+g.x,Y,doorA['gx'+i]||0)}
+{const _drawGG=drawGG;drawGG=function(c,ents){_drawGG(c,ents);const X=GG.x,Y=GG.y;
+  const cols=['#7b2d26','#2f4f6f','#3f5d3a','#8a6a3a','#5a3a5a','#2b2f36','#8a3a2a','#45627a'];
+  for(let i=16;i<GG.w/100;i++){const hx=X+i*100,col=cols[i%cols.length];if(GGX.some(g=>Math.abs(hx+50-(X+g.x))<g.w/2+50))continue;c.fillStyle=col;c.fillRect(hx+2,Y+30,96,170);c.beginPath();c.moveTo(hx+2,Y+30);c.lineTo(hx+50,Y+2);c.lineTo(hx+98,Y+30);c.fill();c.fillStyle='#f4efe4';for(let r=0;r<3;r++)for(let q=0;q<2;q++){rr(c,hx+16+q*40,Y+44+r*46,26,32,3);c.fill()}}
+  GGX.forEach((g,i)=>drawGGShop(c,X,Y,g,i))}}
+function enterGG(g){P.y=GG.y+250;if(g.t==='cs'){CSV=g.id;openFP('cs')}else if(g.t==='rest'){openRest(g.id)}else openSouv()}
+{const _ugg=updGG;updGG=function(dt){_ugg(dt);if(REG.t!=='gg')return;const ly=P.y-GG.y;GGX.forEach((g,i)=>{doorStep('gx'+i,dist(P.x,P.y,GG.x+g.x,GG.y+210)<110,dt);if(!(P.tpCd>0)&&!P.lock&&ly<216&&Math.abs(P.x-(GG.x+g.x))<45)enterGG(g)})}}
+/* Souvenirladen */
+const souvOv=document.createElement('div');souvOv.className='ov';souvOv.id='souv';souvOv.innerHTML='<div class="box"><h2>🛍 Souvenirs</h2><div id="souvBody"></div></div>';document.body.appendChild(souvOv);
+function openSouv(){renderSouv();souvOv.classList.add('on')}
+function renderSouv(msg){let h=(msg?`<div class="atmMsg">${msg}</div>`:'')+'<p class="fpnote">Wähle, wie du bezahlst:</p>';
+  SOUV.forEach((s,i)=>{const have=(save.items&&save.items[s[3]])||0;h+=`<div class="slot"><div class="slh"><b>${s[0]} ${s[1]}</b><span>${fmt(s[2])}</span></div><small>Im Besitz: ${have}</small><div class="slb"><button class="pb" data-sc="${i}" ${giro()<s[2]?'disabled':''}>💳 Karte</button><button class="pb" data-sb="${i}" ${save.money<s[2]?'disabled':''}>💵 Bar</button></div></div>`});
+  h+='<button class="btn s" id="souvX">Laden verlassen</button>';const b=document.getElementById('souvBody');b.innerHTML=h;
+  const buyS=(i,card)=>{const s=SOUV[i];if(card){if(!payCard(s[2],s[1]))return}else{if(save.money<s[2])return;save.money-=s[2]}save.items=save.items||{};save.items[s[3]]=(save.items[s[3]]||0)+1;snd(880,0.08,'triangle',0.05);persist();renderSouv('✓ '+s[0]+' '+s[1]+' gekauft')};
+  b.querySelectorAll('[data-sc]').forEach(x=>x.onclick=()=>buyS(+x.dataset.sc,true));b.querySelectorAll('[data-sb]').forEach(x=>x.onclick=()=>buyS(+x.dataset.sb,false));
+  document.getElementById('souvX').onclick=()=>{souvOv.classList.remove('on');playing=true}}
+/* ================= ☰ Anzeigen ein/aus + Mini-Karte ================= */
+const hudBtn=document.createElement('button');hudBtn.id='hudBtn';hudBtn.innerHTML='<span></span><span></span><span></span>';hudBtn.setAttribute('aria-label','Anzeigen ein- und ausblenden');document.body.appendChild(hudBtn);
+const mini=document.createElement('canvas');mini.id='mini';document.body.appendChild(mini);
+function applyHud(){document.body.classList.toggle('hudoff',!!save.hudOff);hudBtn.classList.toggle('off',!!save.hudOff)}
+hudBtn.onclick=e=>{e.stopPropagation();save.hudOff=!save.hudOff;applyHud();persist();snd(save.hudOff?400:600,0.06,'sine',0.04)};
+['pointerdown','touchstart'].forEach(ev=>{hudBtn.addEventListener(ev,e=>e.stopPropagation(),{passive:true});mini.addEventListener(ev,e=>e.stopPropagation(),{passive:true})});
+mini.onclick=e=>{e.stopPropagation();openMap()};
+setTimeout(applyHud,0);
+function miniFeatures(){const F=[];for(let i=0;i<8;i++){const z=Z[i];F.push({r:[z.ox,z.oy,ZW,ZH],n:ZONES[i].n,c:isOpen(i)?'#4f8f3a':'#3a4a35'})}
+  for(let i=8;i<Z.length;i++){const z=Z[i];if(isOpen(i))F.push({r:[z.ox,z.oy,ZW,ZH],n:SHOPS[ZONES[i].sh].n,c:'#6b5a8a'})}
+  F.push({r:[PLZ.x,PLZ.y,PLZ.w,PLZ.h],n:'Plaza',c:'#8a7f6a'},{r:[STR.x,STR.y,STR.w,STR.h],n:'Innenstadt',c:'#6a6f78'},{r:[PETR.x,PETR.y,PETR.w,PETR.h],n:'Tierheim',c:'#7a8a4a'},{r:[OFR.x,OFR.y,OFR.w,OFR.h],n:'Büro',c:'#5a6a8a'},{r:[HL.x,HL.y,HL.w,HL.h],n:'Hotel-Lobby',c:'#8a6a3a'},{r:[HC.x,HC.y,HC.w,HC.h],n:'Hotel-Flur',c:'#7a5a3a'},{r:[HS.x,HS.y,HS.w,HS.h],n:'Apartment',c:'#9a6a4a'},{r:[GG.x,GG.y,GG.w,GG.h],n:'Grachtengasse',c:'#4a6a7a'});
+  for(let f=0;f<4;f++)F.push({r:[MX,mfy(f),MW,880],n:'Mall '+floorName(f),c:'#7a5a7a'});return F}
+function miniPoints(){const p=[];if(REG.t==='zone'&&REG.i===0){p.push(['💼',GOFF.x,GOFF.y,'Büro'],['🚗',GCAR.x,GCAR.y,'Auto'])}
+  if(REG.t==='gg'){p.push(['🌿',GG.x+GGD.cs,GG.y+200,'Groene Kat'],['🛒',GG.x+GGD.head,GG.y+200,'Headshop']);GGX.forEach(g=>p.push([g.t==='cs'?'🌿':g.t==='souv'?'🛍':'🍴',GG.x+g.x,GG.y+200,g.n.replace('COFFEESHOP ','')]))}
+  if(REG.t==='street')for(let k=0;k<5;k++)p.push(['🏬',sfx(k)+145,STR.y+200,SHOPS[20+k].n]);
+  if(REG.t==='mall'){const f=REG.f||0;for(let k=0;k<5;k++)p.push(['🏬',frontX(k)+180,mfy(f)+210,SHOPS[f*5+k].n])}
+  if(REG.t==='plaza')p.push(['🛍',550,PLZ.y+300,'Mall'],['🐾',170,PLZ.y+300,'Tierheim'],['💼',770,PLZ.y+300,'Büro']);
+  const a=atmSpot();if(a)p.push(['🏧',a.x,a.y,'']);return p}
+let miniF=null,miniT=0;
+function drawMini(){if(save.hudOff||!playing||document.querySelector('.ov.on')){mini.style.display='none';return}mini.style.display='block';
+  const D=Math.min(devicePixelRatio||2,2),Wm=150,Hm=150;if(mini.width!==Wm*D||mini.height!==Hm*D){mini.width=Wm*D;mini.height=Hm*D}const c=mini.getContext('2d');c.setTransform(D,0,0,D,0,0);
+  if(!miniF||time-miniT>5){miniF=miniFeatures();miniT=time}
+  const k=(REG.t==='zone'&&REG.i<8)?0.075:0.16;c.fillStyle='#1b2330';c.fillRect(0,0,Wm,Hm);c.save();c.translate(Wm/2,Hm/2);c.scale(k,k);c.translate(-P.x,-P.y);
+  miniF.forEach(f=>{c.fillStyle=f.c;c.fillRect(f.r[0]+6,f.r[1]+6,f.r[2]-12,f.r[3]-12)});
+  c.restore();c.textAlign='center';c.textBaseline='middle';
+  miniF.forEach(f=>{const sx=Wm/2+(f.r[0]+f.r[2]/2-P.x)*k,sy=Hm/2+(f.r[1]+f.r[3]/2-P.y)*k;if(sx<-40||sx>Wm+40||sy<-10||sy>Hm+10)return;c.font=`700 9px ${FONT}`;c.fillStyle='rgba(0,0,0,.6)';c.fillText(f.n,sx+1,sy+1);c.fillStyle='#fff';c.fillText(f.n,sx,sy)});
+  miniPoints().forEach(([e,x,y,n])=>{const sx=Wm/2+(x-P.x)*k,sy=Hm/2+(y-P.y)*k;if(sx<0||sx>Wm||sy<0||sy>Hm)return;c.font=`11px ${FONT}`;c.fillText(e,sx,sy);if(n){const nn=n.split(' ')[0].slice(0,10);c.font=`700 7px ${FONT}`;c.fillStyle='rgba(0,0,0,.7)';c.fillText(nn,sx+1,sy+11);c.fillStyle='#fff';c.fillText(nn,sx,sy+10)}});
+  const pr=4+Math.sin(time*5)*1.5;c.fillStyle='rgba(61,139,253,.35)';c.beginPath();c.arc(Wm/2,Hm/2,pr+5,0,7);c.fill();c.fillStyle='#3d8bfd';c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(Wm/2,Hm/2,5,0,7);c.fill();c.stroke();
+  c.fillStyle='rgba(0,0,0,.55)';c.fillRect(0,Hm-16,Wm,16);c.fillStyle='#fff';c.font=`700 9px ${FONT}`;c.fillText('📍 '+(typeof regName==='function'?regName():''),Wm/2,Hm-8)}
+setInterval(()=>{try{drawMini()}catch(e){}},120);
+{const st=document.createElement('style');st.textContent='#hudBtn{position:fixed;left:calc(env(safe-area-inset-left) + 12px);bottom:calc(env(safe-area-inset-bottom) + 16px);width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.95);border:2px solid #cfe3c2;z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 3px 0 #0003;padding:0}#hudBtn span{display:block;width:20px;height:3px;border-radius:2px;background:#2b6a23}#hudBtn.off{opacity:.55}#mini{position:fixed!important;top:auto!important;right:auto!important;left:calc(env(safe-area-inset-left) + 12px);bottom:calc(env(safe-area-inset-bottom) + 72px);width:150px;height:150px;border-radius:18px;border:3px solid #fff;box-shadow:0 4px 12px #0005;z-index:6;display:none}body.hudoff #top,body.hudoff #chips,body.hudoff #bankHud,body.hudoff #mini{display:none!important}.payT{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0 10px}.payT span{font-weight:700;font-size:13px}.payT button{flex:1;border-radius:12px;border:2px solid #cfe3c2;background:#fff;padding:8px 6px;font-weight:700;font-size:13px}.payT button.on{background:#ffd23f;border-color:#e8a317}';document.head.appendChild(st)}
+{const st=document.createElement('style');st.textContent='#cfm{z-index:40!important}';document.head.appendChild(st)}
+TIPS.hud=[['Neu: Unten links ist der ☰-Knopf. Damit blendest du alle Anzeigen und die Mini-Karte ein und aus – für Vollbild.',null],['Die Mini-Karte zeigt mit dem blauen Punkt, wo du bist. Antippen öffnet die grosse Karte.',null],['Beim Freischalten wählst du jetzt 💳 Karte oder 💵 Bar. Am Büro-PC unter „Aufgaben“ kannst du Freischaltungen direkt antippen.',null]];
+setInterval(()=>{try{if(save&&!save.tipsOff&&save.tipsSeen&&save.tipsSeen.bank&&!save.tipsSeen.hud&&!TIP&&playing&&!document.querySelector('.ov.on'))showTips('hud')}catch(e){}},1700);
+
+{const _opc18=openPC;openPC=function(tab){_opc18(tab);if(tab!=='tasks')return;document.querySelectorAll('#oList [data-tk]').forEach(b=>b.onclick=()=>{const x=TASKS_CACHE[+b.dataset.tk];if(!x||!x[3])return;const A=x[3];askConfirm(x[1].replace('Freischalten: ',''),x[2].split(' · ')[0]+' – jetzt direkt freischalten? Wähle 💳 Karte oder 💵 Bar.',A.c,()=>{A.run();persist();setTimeout(()=>{if(offEl.classList.contains('on'))openPC('tasks')},300)});})}}
 /* ================= Start ================= */
 function start(d){
   if(d&&d.v===2&&d.z)save=d;
