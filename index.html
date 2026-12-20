@@ -98,7 +98,7 @@ button{font:inherit;cursor:pointer;border:0}
 <div class="ov on" id="menu">
   <h1>Gartenparadies</h1>
   <p>Gärten, Einkaufszentrum, Tierheim & Büro – ernten, verkaufen, Team führen</p>
-  <div id="play"><input id="pName" maxlength="16" placeholder="Dein Name" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:17px;font-weight:600;font-family:inherit;padding:12px 14px;border-radius:14px;border:2px solid #cfe3c2;margin-bottom:10px;text-align:center"><input id="pYear" type="number" inputmode="numeric" min="1900" max="2030" placeholder="Geburtsjahr (z. B. 1995)" autocomplete="off"><button class="btn" id="bPlay">Spielen</button><p id="verTag" style="text-align:center;color:#fff;opacity:.7;font-size:12px;margin:8px 0 0">Version 43 · Schöneres Gesicht</p></div>
+  <div id="play"><input id="pName" maxlength="16" placeholder="Dein Name" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:17px;font-weight:600;font-family:inherit;padding:12px 14px;border-radius:14px;border:2px solid #cfe3c2;margin-bottom:10px;text-align:center"><input id="pYear" type="number" inputmode="numeric" min="1900" max="2030" placeholder="Geburtsjahr (z. B. 1995)" autocomplete="off"><button class="btn" id="bPlay">Spielen</button><p id="verTag" style="text-align:center;color:#fff;opacity:.7;font-size:12px;margin:8px 0 0">Version 44 · Tagesbestellung hochgerechnet</p></div>
   <h3>Deine Figur</h3>
   <div id="avRow"><div id="avs"><button class="av" data-a="m"><canvas width="144" height="144"></canvas><span>Mann</span></button><button class="av" data-a="f"><canvas width="144" height="144"></canvas><span>Frau</span></button></div></div>
   <h3>Gebiete – tippen zum Hinreisen</h3>
@@ -4182,7 +4182,7 @@ function useSt(){const U=save.use=save.use||{last:{},t:{},d:null,an:-1};return U
 function trackUse(){const U=useSt(),I=save.inv||{};for(const k in I){if(!TRK.test(k))continue;const v=+I[k]||0,l=U.last[k];if(l!=null&&v<l)U.t[k]=(U.t[k]||0)+(l-v);U.last[k]=v}}
 let anT=0;
 {const _u=update;update=function(dt){_u(dt);if(!save||!save.inv)return;trackUse();const U=useSt(),d=Math.floor(save.day||0);
-  if(save.clock>=1320&&U.an!==d){anT+=dt;if(anT>1.5){anT=0;U.an=d;const D={};for(const k in U.t)D[k]=Math.round(U.t[k]);U.d=D;U.t={};if(supOn())toast('📊 22:00 Analyse: Tagesbedarf berechnet – die Bestellungen reichen jetzt genau für 1 Tag',3200)}}else if(save.clock<1320)anT=0}}
+  if(save.clock>=1320&&U.an!==d){anT+=dt;if(anT>1.5){anT=0;U.an=d;analyzeDay(U);if(supOn())toast('📊 22:00 Analyse: Tagesbedarf berechnet – die Bestellungen reichen jetzt genau für 1 Tag',3200)}}else if(save.clock<1320)anT=0}}
 function unitOf(id){const s=SUP.find(x=>x.k===id);if(s)return s.c/s.pack;if(id[0]==='w')return wareCost(+id.slice(1))*2/400;if(id[0]==='f')return fillCost(+id.slice(1))*25/60;return 1}
 function dayNeed(id){const U=useSt();if(U.d&&U.d[id]!=null)return Math.ceil(U.d[id]*1.1);if(U.d)return 0;return DEFNEED[id]!=null?(id==='paper'?nMgr()*2+2:DEFNEED[id]):id[0]==='w'?150:15}
 function dayCat(){const a=[],add=(id,n,ic,d)=>{const q=dayNeed(id);a.push({id,n,ic,d,q,pack:Math.max(1,q),c:Math.max(1,Math.ceil(unitOf(id)*Math.max(1,q)))})};
@@ -4443,6 +4443,19 @@ drawMakeup=function(c,hx,hy,dir,sk,M){if(!M)return;c.save();c.lineCap='round';co
   c.restore()};
 /* Augenfarbe am Schminktisch (gratis) */
 MUP.unshift(['eye','👁️ Augenfarbe',[['#5a3a22','Braun',0],['#8a5a2b','Haselnuss',0],['#4f7a3a','Grün',0],['#3d7ab8','Blau',0],['#7a8a95','Grau',0],['#2a1a12','Dunkelbraun',0]],1]);
+
+/* ================= Tagesbedarf inkl. Ausverkauft-Zeit (damit es wirklich 1 Tag reicht) ================= */
+const DAYEND=1320;
+trackUse=function(){const U=useSt(),I=save.inv||{};U.f=U.f||{};U.so=U.so||{};const ck=save.clock||480;for(const k in I){if(!TRK.test(k))continue;const v=+I[k]||0,l=U.last[k];if(l!=null&&v<l){U.t[k]=(U.t[k]||0)+(l-v);if(U.f[k]==null)U.f[k]=ck}if(v<1&&l!=null&&l>=1&&U.so[k]==null&&ck<DAYEND)U.so[k]=ck;U.last[k]=v}};
+function analyzeDay(U){const D={},S={},I=save.inv||{};U.best=U.best||{};const keys=new Set(Object.keys(U.t).concat(Object.keys(U.best)));
+  for(const k of keys){const used=U.t[k]||0;let need=used;if(U.so&&U.so[k]!=null&&used>0){const st=Math.max(480,U.f[k]!=null?U.f[k]:480),el=Math.max(20,U.so[k]-st),full=Math.max(el,DAYEND-st);need=Math.min(used*6,used*full/el);S[k]=U.so[k]}
+    if(used<=0&&(+I[k]||0)<1&&U.best[k])need=U.best[k];if(need>0)U.best[k]=need;D[k]=Math.round(need)}
+  U.d=D;U.sold=S;U.t={};U.f={};U.so={}}
+dayNeed=function(id){const U=useSt();if(U.d&&U.d[id]!=null)return Math.ceil(U.d[id]*1.15);if(U.d&&U.best&&U.best[id])return Math.ceil(U.best[id]*1.15);if(U.d&&id[0]!=='w'&&id[0]!=='f'&&DEFNEED[id]==null)return 0;return DEFNEED[id]!=null?(id==='paper'?nMgr()*2+2:DEFNEED[id]):id[0]==='w'?150:15};
+const hhmm2=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(Math.floor(m%60)).padStart(2,'0');
+anNote=function(){const U=useSt();if(!U.d)return'<p class="fpnote">📊 Noch keine Analyse – heute um 22:00 Uhr wird dein Verbrauch gemessen. Bis dahin gelten Schätzwerte für 1 Tag.</p>';
+  const so=Object.entries(U.sold||{});let h='<p class="fpnote">📊 Bestellmengen aus der Analyse von 22:00 Uhr (+15 % Reserve) – jede Bestellung reicht für einen ganzen Tag. Ist etwas leer, ist es bis zur nächsten Bestellung ausverkauft.</p>';
+  if(so.length)h+='<p class="fpnote">⚠️ Gestern ausverkauft: '+so.map(([k,t])=>{const c=dayCat().find(x=>x.id===k);return (c?c.n.replace('Ware: ',''):k)+' ab '+hhmm2(t)}).join(', ')+' – Menge wurde für den ganzen Tag hochgerechnet.</p>';return h};
 
 /* ================= Start ================= */
 function start(d){
