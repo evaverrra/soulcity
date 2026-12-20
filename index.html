@@ -98,7 +98,7 @@ button{font:inherit;cursor:pointer;border:0}
 <div class="ov on" id="menu">
   <h1>Gartenparadies</h1>
   <p>Gärten, Einkaufszentrum, Tierheim & Büro – ernten, verkaufen, Team führen</p>
-  <div id="play"><input id="pName" maxlength="16" placeholder="Dein Name" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:17px;font-weight:600;font-family:inherit;padding:12px 14px;border-radius:14px;border:2px solid #cfe3c2;margin-bottom:10px;text-align:center"><input id="pYear" type="number" inputmode="numeric" min="1900" max="2030" placeholder="Geburtsjahr (z. B. 1995)" autocomplete="off"><button class="btn" id="bPlay">Spielen</button><p id="verTag" style="text-align:center;color:#fff;opacity:.7;font-size:12px;margin:8px 0 0">Version 28 · Kein Feststecken</p></div>
+  <div id="play"><input id="pName" maxlength="16" placeholder="Dein Name" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:17px;font-weight:600;font-family:inherit;padding:12px 14px;border-radius:14px;border:2px solid #cfe3c2;margin-bottom:10px;text-align:center"><input id="pYear" type="number" inputmode="numeric" min="1900" max="2030" placeholder="Geburtsjahr (z. B. 1995)" autocomplete="off"><button class="btn" id="bPlay">Spielen</button><p id="verTag" style="text-align:center;color:#fff;opacity:.7;font-size:12px;margin:8px 0 0">Version 29 · Mall-Stockwerke</p></div>
   <h3>Deine Figur</h3>
   <div id="avRow"><div id="avs"><button class="av" data-a="m"><canvas width="144" height="144"></canvas><span>Mann</span></button><button class="av" data-a="f"><canvas width="144" height="144"></canvas><span>Frau</span></button></div></div>
   <h3>Gebiete – tippen zum Hinreisen</h3>
@@ -1186,7 +1186,7 @@ function guide(){
 const PLZ={x:0,y:4*ZH,w:2*ZW,h:ZH};
 const MX=3000,MW=2600,MFH=760,mfy=f=>f*900;
 const PETR={x:3000,y:4000,w:1600,h:1000};
-const MALLC=120000,PETC=50000,PARKC=[15000,45000,120000,320000,900000,2500000],FLOORC=[0,1500000,15000000,150000],CAREC=[20000,70000,220000],VETC=90000,AUTOC=250000;
+const MALLC=120000,PETC=50000,PARKC=[15000,45000,120000,320000,900000,2500000],FLOORC=[0,400000,2500000,9000000],CAREC=[20000,70000,220000],VETC=90000,AUTOC=250000;
 const RENT=j=>j<15?Math.round(90000*Math.pow(1.5,j)/1000)*1000:Math.round(70000*Math.pow(1.3,j-15)/1000)*1000;
 const ADOPT=k=>Math.round(12000*Math.pow(1.6,k)/1000)*1000;
 const TOYC=k=>Math.round(ADOPT(k)*0.4/100)*100;
