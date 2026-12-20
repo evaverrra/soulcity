@@ -98,7 +98,7 @@ button{font:inherit;cursor:pointer;border:0}
 <div class="ov on" id="menu">
   <h1>Gartenparadies</h1>
   <p>Gärten, Einkaufszentrum, Tierheim & Büro – ernten, verkaufen, Team führen</p>
-  <div id="play"><input id="pName" maxlength="16" placeholder="Dein Name" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:17px;font-weight:600;font-family:inherit;padding:12px 14px;border-radius:14px;border:2px solid #cfe3c2;margin-bottom:10px;text-align:center"><input id="pYear" type="number" inputmode="numeric" min="1900" max="2030" placeholder="Geburtsjahr (z. B. 1995)" autocomplete="off"><button class="btn" id="bPlay">Spielen</button><p id="verTag" style="text-align:center;color:#fff;opacity:.7;font-size:12px;margin:8px 0 0">Version 30 · Umkleidekabinen</p></div>
+  <div id="play"><input id="pName" maxlength="16" placeholder="Dein Name" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:17px;font-weight:600;font-family:inherit;padding:12px 14px;border-radius:14px;border:2px solid #cfe3c2;margin-bottom:10px;text-align:center"><input id="pYear" type="number" inputmode="numeric" min="1900" max="2030" placeholder="Geburtsjahr (z. B. 1995)" autocomplete="off"><button class="btn" id="bPlay">Spielen</button><p id="verTag" style="text-align:center;color:#fff;opacity:.7;font-size:12px;margin:8px 0 0">Version 31 · Mehr Adoptionen</p></div>
   <h3>Deine Figur</h3>
   <div id="avRow"><div id="avs"><button class="av" data-a="m"><canvas width="144" height="144"></canvas><span>Mann</span></button><button class="av" data-a="f"><canvas width="144" height="144"></canvas><span>Frau</span></button></div></div>
   <h3>Gebiete – tippen zum Hinreisen</h3>
@@ -3473,8 +3473,8 @@ setInterval(()=>{try{const PS=save.pets;if(!PS||!PS.b||!save.name)return;petsPop
   if(PS.lastDel===undefined){PS.lastDel=d;if(!Object.values(PS.pop).some(a=>a.length))deliverPets(true);return}
   if(d!==PS.lastDel){PS.lastDel=d;if(save.clock>=480&&save.clock<1320)deliverPets(false)}}catch(e){}},1500);
 /* Kunden adoptieren + kaufen Zubehör */
-let adoptT=8;
-const _updPets19=updPets;updPets=function(dt){_updPets19(dt);const PS=save.pets;if(!PS.b||!isDay())return;const pop=petsPop();adoptT-=dt;if(adoptT>0)return;adoptT=30+Math.random()*30;
+let adoptT=4;const ks0=()=>{let n=0;for(let k=0;k<8;k++)if(save.pets.a[k])n++;return n};
+const _updPets19=updPets;updPets=function(dt){_updPets19(dt);const PS=save.pets;if(!PS.b||!isDay())return;const pop=petsPop();adoptT-=dt;if(adoptT>0)return;adoptT=(10+Math.random()*12)/Math.max(1,ks0()/3);
   const ks=[];for(let k=0;k<8;k++)if(PS.a[k]&&pop[k]&&pop[k].length)ks.push(k);if(!ks.length)return;const k=pick(ks),i=Math.floor(Math.random()*pop[k].length),A=pop[k].splice(i,1)[0];
   const fee=FEE[PETD[k].k]||100;let acc=0;const bought=[];const nAcc=Math.floor(Math.random()*4);for(let j=0;j<nAcc;j++){const a=pick(ACC);acc+=a[2];bought.push(a[0])}
   PS.cash+=(fee+acc)*(boostOn('x2')?2:1);PS.adoptDay=(PS.adoptDay||0)+1;PS.accDay=(PS.accDay||0)+acc;PS.log=PS.log||[];PS.log.unshift(A.n+' ('+PETD[k].a+') hat ein Zuhause gefunden'+(bought.length?' · Zubehör '+bought.join(''):''));if(PS.log.length>12)PS.log.length=12;
@@ -3544,7 +3544,7 @@ const _rpp20=renderPhonePage;renderPhonePage=function(id){const a=document.activ
 /* ================= Besucher im Tierheim ================= */
 let SV=[],svSpawn=2;
 function updShelterVisitors(dt){if(REG.t!=='pets'||!save.pets.b)return;const PS=save.pets;const ex={x:PETR.x+620,y:PETR.y+PETR.h-24};
-  svSpawn-=dt;if(isDay()&&svSpawn<=0&&SV.length<9){svSpawn=4+Math.random()*6;const ks=[];for(let k=0;k<8;k++)if(PS.a[k])ks.push(k);if(ks.length){SV.push(mkPerson({x:ex.x+rnd(-30,30),y:ex.y,st:'in',plan:[pick(ks),pick(ks)],w:0,pet:null}))}}
+  svSpawn-=dt;if(isDay()&&svSpawn<=0&&SV.length<14){svSpawn=2+Math.random()*3;const ks=[];for(let k=0;k<8;k++)if(PS.a[k])ks.push(k);if(ks.length){SV.push(mkPerson({x:ex.x+rnd(-30,30),y:ex.y,st:'in',plan:[pick(ks),pick(ks)],w:0,pet:null}))}}
   for(const v of SV){
     if(v.st==='in'||v.st==='go'){const k=v.plan[0],e=ENC(k);v.tx=v.tx??(e.x+40+Math.random()*(e.w-80));v.ty=v.ty??(e.y+e.h+40);v.mv=!moveTo(v,v.tx,v.ty,70,dt);if(!v.mv){v.st='look';v.w=3+Math.random()*5}}
     else if(v.st==='look'){v.mv=false;v.w-=dt;if(v.w<=0){v.plan.shift();v.tx=v.ty=undefined;if(v.plan.length)v.st='go';else if(Math.random()<0.45){v.st='shop';v.tx=PETR.x+820+rnd(-40,40);v.ty=PETR.y+PETR.h-70}else{v.st='out'}}}
