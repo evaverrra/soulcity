@@ -98,7 +98,7 @@ button{font:inherit;cursor:pointer;border:0}
 <div class="ov on" id="menu">
   <h1>Gartenparadies</h1>
   <p>Gärten, Einkaufszentrum, Tierheim & Büro – ernten, verkaufen, Team führen</p>
-  <div id="play"><input id="pName" maxlength="16" placeholder="Dein Name" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:17px;font-weight:600;font-family:inherit;padding:12px 14px;border-radius:14px;border:2px solid #cfe3c2;margin-bottom:10px;text-align:center"><input id="pYear" type="number" inputmode="numeric" min="1900" max="2030" placeholder="Geburtsjahr (z. B. 1995)" autocomplete="off"><button class="btn" id="bPlay">Spielen</button><p id="verTag" style="text-align:center;color:#fff;opacity:.7;font-size:12px;margin:8px 0 0">Version 57 · Schminktisch komplett</p></div>
+  <div id="play"><input id="pName" maxlength="16" placeholder="Dein Name" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:17px;font-weight:600;font-family:inherit;padding:12px 14px;border-radius:14px;border:2px solid #cfe3c2;margin-bottom:10px;text-align:center"><input id="pYear" type="number" inputmode="numeric" min="1900" max="2030" placeholder="Geburtsjahr (z. B. 1995)" autocomplete="off"><button class="btn" id="bPlay">Spielen</button><p id="verTag" style="text-align:center;color:#fff;opacity:.7;font-size:12px;margin:8px 0 0">Version 58 · Bestellen am Abend & mehrere Haustiere</p></div>
   <h3>Deine Figur</h3>
   <div id="avRow"><div id="avs"><button class="av" data-a="m"><canvas width="144" height="144"></canvas><span>Mann</span></button><button class="av" data-a="f"><canvas width="144" height="144"></canvas><span>Frau</span></button></div></div>
   <h3>Gebiete – tippen zum Hinreisen</h3>
@@ -1842,7 +1842,7 @@ function drawOffice(c,ents){const X=OFR.x,Y=OFR.y,Wd=OFR.w,Hd=OFR.h;
   c.fillStyle='#8a5a3a';rr(c,X+300,Y+300,300,170,30);c.fill();c.fillStyle='#a8703c';rr(c,X+310,Y+310,280,150,26);c.fill();
   ents.push({y:Y+215,f:()=>{softShadow(c,X+185,Y+215,80,10,0.35);c.fillStyle='#8a5a3a';rr(c,X+110,Y+150,150,62,5);c.fill();c.fillStyle='#6b4423';c.fillRect(X+110,Y+200,150,12);
     c.fillStyle='#222';rr(c,X+160,Y+118,52,36,3);c.fill();const g=c.createLinearGradient(X+160,Y+118,X+212,Y+154);g.addColorStop(0,'#5ab0ff');g.addColorStop(1,'#a35cff');c.fillStyle=g;rr(c,X+163,Y+121,46,28,2);c.fill();c.fillStyle='#333';c.fillRect(X+182,Y+154,8,8);c.fillStyle='#555';rr(c,X+165,Y+168,42,8,2);c.fill();
-    if(needList().length){c.fillStyle='#d62828';c.beginPath();c.arc(X+212,Y+116,10,0,7);c.fill();c.fillStyle='#fff';c.font=`700 14px ${FONT}`;c.textAlign='center';c.textBaseline='middle';c.fillText('!',X+212,Y+117)}
+    if(ordCount()){c.fillStyle='#d62828';c.beginPath();c.arc(X+212,Y+116,10,0,7);c.fill();c.fillStyle='#fff';c.font=`700 14px ${FONT}`;c.textAlign='center';c.textBaseline='middle';c.fillText('!',X+212,Y+117)}
     c.fillStyle='#2b2f36';rr(c,X+168,Y+222,36,30,8);c.fill();label(c,'PC · Bestellungen',X+185,Y+104,11)}});
   ents.push({y:Y+180,f:()=>{softShadow(c,X+420,Y+180,30,8,0.35);c.fillStyle='#e9ecef';rr(c,X+392,Y+70,56,108,6);c.fill();c.strokeStyle='#b8bec6';c.lineWidth=2;c.beginPath();c.moveTo(X+392,Y+110);c.lineTo(X+448,Y+110);c.stroke();c.fillStyle='#9aa0a8';c.fillRect(X+440,Y+80,3,22);c.fillRect(X+440,Y+118,3,30);label(c,'Kühlschrank',X+420,Y+60,11)}});
   ents.push({y:Y+180,f:()=>drawCooler(c,X+540,Y+180,1,'Wasserspender')});
@@ -1959,7 +1959,7 @@ addEventListener('visibilitychange',persist);addEventListener('pagehide',persist
 
 /* ================= Handy, Weltkarte, Aufzug-Tableau ================= */
 const mmss=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
-function updChips(){const el=document.getElementById('chips');if(!el)return;const now=Date.now(),a=[clockChip()];if(needsOn())a.push('🍽️ '+Math.round(save.me.hunger)+'  💧 '+Math.round(save.me.thirst)+'  ⚡ '+Math.round(save.me.energy)+'  🚻 '+Math.round(save.me.wc??90));{const nl=needList().length;if(nl)a.push('📦 Bestellen: '+nl+(nl>1?' Artikel':' Artikel'))}
+function updChips(){const el=document.getElementById('chips');if(!el)return;const now=Date.now(),a=[clockChip()];if(needsOn())a.push('🍽️ '+Math.round(save.me.hunger)+'  💧 '+Math.round(save.me.thirst)+'  ⚡ '+Math.round(save.me.energy)+'  🚻 '+Math.round(save.me.wc??90));{const nl=ordCount();if(nl)a.push('📦 Bestellen: '+nl+(nl>1?' Artikel':' Artikel'))}
   const r=save.ride;if(r&&r.end>now){const R=RIDES.find(x=>x.k===r.k);if(R)a.push(R.ic+' '+R.n+' '+mmss(r.end-now))}
   if(boostOn('x2'))a.push('💰 x2 '+mmss(save.boost.x2-now));if(boostOn('cust'))a.push('👥 Ansturm '+mmss(save.boost.cust-now));
   const h=save.boost.h;if(h&&h.end>now)a.push('👷 +1 Helfer '+mmss(h.end-now));
@@ -2356,7 +2356,7 @@ function drawSuite(c,ents){const R=HS,X=R.x,Y=R.y;hotelFloorBase(c,R,'#eae3d6','
   const sky=nightAlpha()>0.5?'#14204a':save.clock>1140?'#f4a259':'#a9d2ee';c.fillStyle=sky;rr(c,X+700,Y+40,180,166,4);c.fill();c.fillStyle=nightAlpha()>0.5?'#0b1024':'#7a8a9a';for(let i=0;i<7;i++){const h=30+((i*37)%60);c.fillRect(X+705+i*25,Y+206-h,20,h)}
   c.strokeStyle='#fff';c.lineWidth=4;c.strokeRect(X+700,Y+40,180,166);c.beginPath();c.moveTo(X+790,Y+40);c.lineTo(X+790,Y+206);c.stroke();label(c,'Balkon · antippen',X+790,Y+28,11);
   c.fillStyle='#7a2e3b';rr(c,X+420,Y+430,520,300,30);c.fill();c.fillStyle='#93404e';rr(c,X+440,Y+450,480,260,24);c.fill();
-  ents.push({y:Y+300,f:()=>{softShadow(c,X+390,Y+300,80,10,0.35);c.fillStyle='#3b2a1e';rr(c,X+320,Y+238,140,60,5);c.fill();c.fillStyle='#222';rr(c,X+366,Y+204,50,34,3);c.fill();const g=c.createLinearGradient(X+366,Y+204,X+416,Y+238);g.addColorStop(0,'#5ab0ff');g.addColorStop(1,'#a35cff');c.fillStyle=g;rr(c,X+369,Y+207,44,26,2);c.fill();if(needList().length){c.fillStyle='#d62828';c.beginPath();c.arc(X+418,Y+202,9,0,7);c.fill();c.fillStyle='#fff';c.font=`700 12px ${FONT}`;c.textAlign='center';c.textBaseline='middle';c.fillText('!',X+418,Y+203)}label(c,'PC',X+390,Y+190,11)}});
+  ents.push({y:Y+300,f:()=>{softShadow(c,X+390,Y+300,80,10,0.35);c.fillStyle='#3b2a1e';rr(c,X+320,Y+238,140,60,5);c.fill();c.fillStyle='#222';rr(c,X+366,Y+204,50,34,3);c.fill();const g=c.createLinearGradient(X+366,Y+204,X+416,Y+238);g.addColorStop(0,'#5ab0ff');g.addColorStop(1,'#a35cff');c.fillStyle=g;rr(c,X+369,Y+207,44,26,2);c.fill();if(ordCount()){c.fillStyle='#d62828';c.beginPath();c.arc(X+418,Y+202,9,0,7);c.fill();c.fillStyle='#fff';c.font=`700 12px ${FONT}`;c.textAlign='center';c.textBaseline='middle';c.fillText('!',X+418,Y+203)}label(c,'PC',X+390,Y+190,11)}});
   ents.push({y:Y+300,f:()=>{softShadow(c,X+520,Y+300,28,8,0.35);c.fillStyle='#e9ecef';rr(c,X+494,Y+196,52,104,6);c.fill();c.strokeStyle='#b8bec6';c.lineWidth=2;c.beginPath();c.moveTo(X+494,Y+236);c.lineTo(X+546,Y+236);c.stroke();label(c,'Kühlschrank',X+520,Y+186,11)}});
   ents.push({y:Y+300,f:()=>drawCooler(c,X+610,Y+300,0.95,'Wasserspender')});
   ents.push({y:Y+300,f:()=>{softShadow(c,X+960,Y+300,60,9,0.35);c.fillStyle='#6b4423';rr(c,X+905,Y+170,110,130,5);c.fill();c.fillStyle='#8a5a3a';rr(c,X+910,Y+176,48,118,3);c.fill();rr(c,X+962,Y+176,48,118,3);c.fill();ell(c,X+954,Y+236,2.5,2.5,'#d9c27a');ell(c,X+966,Y+236,2.5,2.5,'#d9c27a');label(c,'Kleiderschrank',X+960,Y+160,11)}});
@@ -4923,6 +4923,24 @@ MUP.forEach(x=>{if(x[0]==='mund')x[2]=[['voll','Voll',0],['xvoll','Sehr voll',0]
 {const i=MUP.findIndex(x=>x[0]==='mund');MUP.splice(i+1,0,['mw','🙂 Mundwinkel',[['up','Lächelnd',0],['down','Ernst',0]]])}
 {const i=MUP.findIndex(x=>x[0]==='face');if(i>=0)MUP.splice(i,1)}
 {const _el=ensureLook2;ensureLook2=function(){_el();const L=save.look;if(!L)return;if(!L.v57){L.v57=1;L.mu=L.mu||{};delete L.mu.face}}}
+
+/* ================= v58: Bestellen nur zum Feierabend + mehrere Haustiere ================= */
+supToast=function(){};
+const ordShow=()=>supOn()&&save&&save.clock>=1320;
+const ordCount=()=>ordShow()?needList().length:0;
+{const _ed=endDayNow;let ordAsk=0;endDayNow=function(){if(supOn()&&save.clock>=1320){const n=needList().length;if(n&&Date.now()-ordAsk>6000){ordAsk=Date.now();toast('📦 Erst im Büro am PC für morgen bestellen ('+n+' Artikel). Nochmals tippen = ohne Bestellung schlafen',4200);return}}return _ed()}}
+{const _tt2=toast;let ordT=-1;{const _t3=toast;toast=function(m,d){if(typeof m==='string'&&m.indexOf('22:00 Analyse')>=0)return;return _t3(m,d)}}setInterval(()=>{try{if(!save||!playing||!supOn())return;const d=Math.floor(save.day||0);if(save.clock>=1320&&ordT!==d){ordT=d;const n=needList().length;_tt2(n?'🌙 Feierabend! Geh im Büro an den PC und bestell für morgen ('+n+' Artikel)':'🌙 Feierabend! Alles für morgen ist vorrätig',4000)}}catch(e){}},2000)}
+/* ---- mehrere Haustiere ---- */
+const petsList=()=>save.dogs=save.dogs||[];
+{const _re=renderEnc;renderEnc=function(msg,hl){_re(msg,hl);const k=encK,L=petsPop()[k]||[],fee=FEE[PETD[k].k]||100,b=document.getElementById('encB');if(!b)return;
+  b.querySelectorAll('.fpnote').forEach(p=>{if(/nur ein eigenes Haustier/.test(p.textContent))p.textContent='🐾 Du kannst mehrere Haustiere haben – neue wohnen erst mal in deinem Apartment.'});
+  if(!save.dog)return;b.querySelectorAll('[data-ad]').forEach(x=>{x.disabled=false;x.onclick=()=>{const A=L[+x.dataset.ad];if(!A)return;askConfirm(A.n+' adoptieren?','Schutzgebühr '+fmt(fee)+'. '+A.n+' zieht in dein Apartment. Im Handy unter „Mein Haustier“ kannst du wählen, wer dich begleitet.',fee,()=>{const idx=L.indexOf(A);if(idx>=0)L.splice(idx,1);save.pets.cash+=fee;petsList().push({n:A.n,k:PETD[k].k,sp:k,o:A.o,hunger:90,love:85,home:true});persist();encOv.classList.remove('on');toast('🏠 '+A.n+' gehört jetzt auch zu dir und wartet im Apartment!',3200)})}})}}
+{const _rd=renderDog;renderDog=function(msg){_rd(msg);const box=document.getElementById('dogBox'),D=petsList();if(!box||!save.dog||!D.length)return;
+  let h='<h4 class="h4d" style="color:#fff">🐾 Deine weiteren Tiere</h4>';D.forEach((p,i)=>{h+=`<div class="slot"><div class="slh"><b>${p.n}</b><span>${PETD[p.sp??0].a}</span></div><small>🏠 Wartet im Apartment</small><div class="slb"><button class="pb" data-pw="${i}">🚶 Mitnehmen</button><button class="pb" data-pp="${i}">🤗 Streicheln</button></div></div>`});
+  const w=document.createElement('div');w.innerHTML=h;box.appendChild(w);
+  w.querySelectorAll('[data-pw]').forEach(x=>x.onclick=()=>{const i=+x.dataset.pw,nw=D[i],old=save.dog;old.home=true;D.splice(i,1,old);nw.home=false;save.dog=nw;DOG.x=P.x-40;DOG.y=P.y+10;DOG.idle=0;persist();toast('🚶 '+nw.n+' begleitet dich jetzt, '+old.n+' bleibt zu Hause');renderDog('✓ '+nw.n+' ist jetzt bei dir')});
+  w.querySelectorAll('[data-pp]').forEach(x=>x.onclick=()=>{const p=D[+x.dataset.pp];p.love=Math.min(100,(p.love||50)+15);persist();toast(p.n+' freut sich 💕');renderDog()})}}
+{const _dw=drawDogW;drawDogW=function(){_dw();const D=save&&save.dogs;if(!D||!D.length||REG.t!=='hs')return;const keep=save.dog,kd=Object.assign({},DOG);try{D.forEach((p,i)=>{save.dog=p;DOG.x=HS.x+1060-70*(i+(keep&&keep.home?1:0));DOG.y=HS.y+440+(i%2)*18;DOG.mv=false;DOG.idle=99;DOG.heart=0;DOG.trick=0;DOG.dir=-1;_dw()})}finally{save.dog=keep;Object.assign(DOG,kd)}}}
 
 /* ================= Start ================= */
 function start(d){
