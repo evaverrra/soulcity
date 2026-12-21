@@ -98,7 +98,7 @@ button{font:inherit;cursor:pointer;border:0}
 <div class="ov on" id="menu">
   <h1>Gartenparadies</h1>
   <p>Gärten, Einkaufszentrum, Tierheim & Büro – ernten, verkaufen, Team führen</p>
-  <div id="play"><input id="pName" maxlength="16" placeholder="Dein Name" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:17px;font-weight:600;font-family:inherit;padding:12px 14px;border-radius:14px;border:2px solid #cfe3c2;margin-bottom:10px;text-align:center"><input id="pYear" type="number" inputmode="numeric" min="1900" max="2030" placeholder="Geburtsjahr (z. B. 1995)" autocomplete="off"><button class="btn" id="bPlay">Spielen</button><p id="verTag" style="text-align:center;color:#fff;opacity:.7;font-size:12px;margin:8px 0 0">Version 56 · Neue Frisuren</p></div>
+  <div id="play"><input id="pName" maxlength="16" placeholder="Dein Name" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:17px;font-weight:600;font-family:inherit;padding:12px 14px;border-radius:14px;border:2px solid #cfe3c2;margin-bottom:10px;text-align:center"><input id="pYear" type="number" inputmode="numeric" min="1900" max="2030" placeholder="Geburtsjahr (z. B. 1995)" autocomplete="off"><button class="btn" id="bPlay">Spielen</button><p id="verTag" style="text-align:center;color:#fff;opacity:.7;font-size:12px;margin:8px 0 0">Version 57 · Schminktisch komplett</p></div>
   <h3>Deine Figur</h3>
   <div id="avRow"><div id="avs"><button class="av" data-a="m"><canvas width="144" height="144"></canvas><span>Mann</span></button><button class="av" data-a="f"><canvas width="144" height="144"></canvas><span>Frau</span></button></div></div>
   <h3>Gebiete – tippen zum Hinreisen</h3>
@@ -4465,11 +4465,11 @@ function drawBrowsOld(c,ex,hy,es,M,hc){const sh=BROWS[M.brs||'natur'];c.strokeSt
 function drawFaceOld(c,hx,hy,dir,L,sk,hc,fem){const M=L.mu||{};
   const fg=c.createRadialGradient(hx+dir*1.5,hy-2,1,hx,hy,8.5);fg.addColorStop(0,shade(sk,0.12));fg.addColorStop(1,shade(sk,-0.12));c.fillStyle=fg;c.beginPath();c.ellipse(hx,hy,6.2,7.3,0,0,7);c.fill();
   c.fillStyle=shade(sk,-0.1);c.beginPath();c.ellipse(hx+dir*0.5,hy+5.2,3.6,1.6,0,0,Math.PI);c.fill();
-  for(const [ex,es] of [[hx+dir*3.1,1],[hx-dir*1.1,0.85]]){ell(c,ex,hy-0.3,1.6*es,1.05,'#fff');ell(c,ex+dir*0.25,hy-0.25,0.85*es,0.9,M.eye||'#4a3020');ell(c,ex+dir*0.25,hy-0.25,0.4*es,0.45,'#111');ell(c,ex+dir*0.55,hy-0.6,0.25,0.25,'#fff');
+  for(const [ex,es] of [[hx+dir*3.1,1],[hx-dir*1.1,0.85]]){eyeOld(c,ex,es,hy,ex>hx-dir*0.5===dir>0?dir:-dir,M);
     drawBrowsOld(c,ex,hy,es,M,hc);if(fem){c.strokeStyle='#222';c.lineWidth=0.5;c.beginPath();c.moveTo(ex-1.5*es,hy-1);c.lineTo(ex-2*es,hy-1.6);c.stroke()}}
   c.strokeStyle=shade(sk,-0.2);c.lineWidth=0.5;c.beginPath();c.moveTo(hx+dir*1.6,hy-0.5);c.lineTo(hx+dir*2.6,hy+2.2);c.lineTo(hx+dir*1.5,hy+2.6);c.stroke();
-  c.fillStyle=fem?'#c75a6a':shade(sk,-0.3);c.beginPath();c.ellipse(hx+dir*1.2,hy+4,1.9,0.8,0,0,7);c.fill();if(fem&&!M.bl)ell(c,hx+dir*4.2,hy+2,1.4,0.9,'rgba(240,120,130,.35)');
-  if(Object.keys(M).length){const M2=Object.assign({},M);delete M2.br;drawMakeupOld(c,hx,hy,dir,sk,M2)}}
+  lipsOld(c,hx+dir*1.2,hy+4,M,fem,sk);if(fem&&!M.bl)ell(c,hx+dir*4.2,hy+2,1.4,0.9,'rgba(240,120,130,.35)');
+  if(Object.keys(M).length){const M2=Object.assign({},M);delete M2.br;delete M2.lp;delete M2.lpf;delete M2.lpl;delete M2.lplc;drawMakeupOld(c,hx,hy,dir,sk,M2)}}
 MUP.unshift(['face','🙂 Gesichtsstil',[['klassisch','Klassisch (wie vorher)',0],['neu','Neu (Mandelaugen)',0]]],['brs','✏️ Brauen-Form',[['natur','Natürlich',0],['gerade','Gerade',0],['bogen','Hoch geschwungen',0],['duenn','Dünn',0],['buschig','Buschig',0]]],['brc','Brauen-Farbe',[['#2a1c16','Schwarzbraun',0],['#5a3a22','Braun',0],['#8a5a2b','Hellbraun',0],['#b08a5a','Dunkelblond',0],['#d9b77a','Blond',0],['#7a2e1a','Rotbraun',0]],1]);
 
 /* Curtain Bangs (Standard): verdecken die Brauen leicht */
@@ -4904,6 +4904,25 @@ curtainBangs3=function(c,hx,hy,C,big){for(const sd of[-1,1]){const Q=(x,y)=>[hx+
 
 /* Salon: nur noch Frisuren für den eigenen Avatar */
 {const _rs2=renderSalon;renderSalon=function(msg){if(SAL)SAL.pic=null;_rs2(msg);const b=document.getElementById('salB');if(!b)return;const pb=b.querySelector('[data-pic]');if(pb){const box=pb.closest('.chips2');if(box){const h=box.previousElementSibling,p=box.nextElementSibling;if(h&&h.tagName==='H4')h.remove();if(p&&p.classList.contains('fpnote'))p.remove();box.remove()}}}}
+
+
+/* ================= v57: Schminktisch – Augenform, Lippenform, Mundwinkel, Lipliner-Farbe am klassischen Gesicht ================= */
+const EYEF={def:[1.6,1.05,0],mandel:[1.75,0.82,0.1],rund:[1.45,1.28,0],katze:[1.75,0.78,0.26],gross:[1.85,1.32,0]};
+function eyeOld(c,ex,es,hy,out,M){const F=EYEF[M.eyes]||EYEF.def,rx=F[0]*es,ry=F[1],rot=-out*F[2],cy=hy-0.3;
+  c.save();c.translate(ex,cy);c.rotate(rot);c.beginPath();if(M.eyes==='mandel'||M.eyes==='katze'){c.moveTo(-rx,0.1);c.quadraticCurveTo(-rx*0.2,-ry*1.55,rx,-0.05);c.quadraticCurveTo(rx*0.1,ry*1.3,-rx,0.1)}else c.ellipse(0,0,rx,ry,0,0,7);c.fillStyle='#fff';c.fill();c.save();c.clip();
+  const ir=Math.min(ry*0.92,0.95)*(M.eyes==='gross'?1.12:1);const ix=out*0.25;ell(c,ix,0.05,ir*0.92*Math.max(0.85,es),ir,M.eye||'#4a3020');ell(c,ix,0.05,ir*0.45,ir*0.5,'#111');c.restore();ell(c,ix+out*0.3,-0.3,0.25,0.25,'#fff');c.restore()}
+const MUNDF={def:[1.95,0.55,0.75,0.22],voll:[2.0,0.8,1.05,0.28],xvoll:[2.15,1.0,1.32,0.3],herz:[1.7,0.78,0.82,0.5],schmal:[1.9,0.3,0.4,0.12],breit:[2.5,0.5,0.7,0.2]};
+function lipsOld(c,mx,my,M,fem,sk){const F=MUNDF[M.mund]||MUNDF.def,w=F[0],ut=F[1],lt=F[2],bow=F[3],cy=M.mw==='up'?-0.4:M.mw==='down'?0.3:0;
+  const col=M.lp||(fem?'#c75a6a':shade(sk,-0.3)),U=()=>{c.beginPath();c.moveTo(mx-w,my+cy);c.bezierCurveTo(mx-w*0.6,my-ut*0.6,mx-0.85,my-ut,mx-0.5,my-ut);c.quadraticCurveTo(mx-0.15,my-ut,mx,my-ut+bow);c.quadraticCurveTo(mx+0.15,my-ut,mx+0.5,my-ut);c.bezierCurveTo(mx+0.85,my-ut,mx+w*0.6,my-ut*0.6,mx+w,my+cy)},Lw=()=>{c.bezierCurveTo(mx+w*0.6,my+lt*0.9,mx+0.6,my+lt,mx,my+lt);c.bezierCurveTo(mx-0.6,my+lt,mx-w*0.6,my+lt*0.9,mx-w,my+cy)};
+  c.beginPath();U();c.quadraticCurveTo(mx,my+0.12,mx-w,my+cy);c.fillStyle=shade(col,-0.12);c.fill();
+  c.beginPath();c.moveTo(mx+w,my+cy);c.quadraticCurveTo(mx,my+0.12,mx-w,my+cy);c.moveTo(mx+w,my+cy);Lw();c.fillStyle=col;c.fill();
+  c.strokeStyle=shade(col,-0.45);c.lineWidth=0.2;c.lineCap='round';c.beginPath();c.moveTo(mx-w,my+cy);c.quadraticCurveTo(mx,my+0.12+(M.mw==='up'?0.12:0),mx+w,my+cy);c.stroke();
+  if(M.lpl){c.strokeStyle=M.lplc||shade(col,-0.35);c.lineWidth=0.24;c.beginPath();U();Lw();c.closePath();c.stroke()}
+  if(M.lpf==='gloss'){ell(c,mx+0.2,my+lt*0.5,w*0.35,lt*0.22,'rgba(255,255,255,.8)');ell(c,mx-0.6,my-ut*0.55,0.35,0.12,'rgba(255,255,255,.55)')}else if(M.lpf!=='matt')ell(c,mx+0.1,my+lt*0.5,w*0.22,lt*0.13,'rgba(255,255,255,.28)')}
+MUP.forEach(x=>{if(x[0]==='mund')x[2]=[['voll','Voll',0],['xvoll','Sehr voll',0],['herz','Herzförmig',0],['schmal','Schmal',0],['breit','Breit',0]]});
+{const i=MUP.findIndex(x=>x[0]==='mund');MUP.splice(i+1,0,['mw','🙂 Mundwinkel',[['up','Lächelnd',0],['down','Ernst',0]]])}
+{const i=MUP.findIndex(x=>x[0]==='face');if(i>=0)MUP.splice(i,1)}
+{const _el=ensureLook2;ensureLook2=function(){_el();const L=save.look;if(!L)return;if(!L.v57){L.v57=1;L.mu=L.mu||{};delete L.mu.face}}}
 
 /* ================= Start ================= */
 function start(d){
