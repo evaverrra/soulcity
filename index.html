@@ -98,7 +98,7 @@ button{font:inherit;cursor:pointer;border:0}
 <div class="ov on" id="menu">
   <h1>Gartenparadies</h1>
   <p>Gärten, Einkaufszentrum, Tierheim & Büro – ernten, verkaufen, Team führen</p>
-  <div id="play"><input id="pName" maxlength="16" placeholder="Dein Name" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:17px;font-weight:600;font-family:inherit;padding:12px 14px;border-radius:14px;border:2px solid #cfe3c2;margin-bottom:10px;text-align:center"><input id="pYear" type="number" inputmode="numeric" min="1900" max="2030" placeholder="Geburtsjahr (z. B. 1995)" autocomplete="off"><button class="btn" id="bPlay">Spielen</button><p id="verTag" style="text-align:center;color:#fff;opacity:.7;font-size:12px;margin:8px 0 0">Version 54 · Klassisches Gesicht</p></div>
+  <div id="play"><input id="pName" maxlength="16" placeholder="Dein Name" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:17px;font-weight:600;font-family:inherit;padding:12px 14px;border-radius:14px;border:2px solid #cfe3c2;margin-bottom:10px;text-align:center"><input id="pYear" type="number" inputmode="numeric" min="1900" max="2030" placeholder="Geburtsjahr (z. B. 1995)" autocomplete="off"><button class="btn" id="bPlay">Spielen</button><p id="verTag" style="text-align:center;color:#fff;opacity:.7;font-size:12px;margin:8px 0 0">Version 55 · Frisuren fürs klassische Gesicht</p></div>
   <h3>Deine Figur</h3>
   <div id="avRow"><div id="avs"><button class="av" data-a="m"><canvas width="144" height="144"></canvas><span>Mann</span></button><button class="av" data-a="f"><canvas width="144" height="144"></canvas><span>Frau</span></button></div></div>
   <h3>Gebiete – tippen zum Hinreisen</h3>
@@ -3898,7 +3898,7 @@ drawSim=function(c,x,y,ph,mv,dir,L){if(!isFinite(x)||!isFinite(y))return;ensureL
   else if(hs==='dutt'){c.beginPath();c.arc(hx,hy-2.8,6.7,Math.PI*0.98,Math.PI*2.02);c.fill();ell(c,hx-dir*0.5,hy-10,3.6,3,hc);ell(c,hx-dir*0.5,hy-10.6,1.8,1.2,shade(hc,0.25))}
   else if(f){c.beginPath();c.arc(hx,hy-2.8,6.8,Math.PI*0.95,Math.PI*2.05);c.fill();c.beginPath();c.ellipse(hx-dir*2,hy-5.8,6,2.6,dir*0.3,0,7);c.fill();if(hs!=='pferd'&&hs!=='zopf')c.fillRect(hx-dir*6.6-1.5,hy-3,3,hs==='bob'?6:7);if(hs==='bob'){c.fillRect(hx+dir*5.2-1.5,hy-3,3,6)}}
   else{c.beginPath();c.arc(hx,hy-2.4,6.6,Math.PI*1.02,Math.PI*1.98);c.fill();c.beginPath();c.ellipse(hx-dir*1,hy-5.6,6.4,2.8,0,0,7);c.fill();c.fillRect(hx-dir*6.4-1.2,hy-4,2.4,4)}
-  if(hs!=='buzz'){c.strokeStyle='rgba(255,255,255,.2)';c.lineWidth=0.8;c.beginPath();c.arc(hx-dir*1,hy-6.2,3.4,Math.PI*1.15,Math.PI*1.6);c.stroke()}
+  if(hs!=='buzz'&&!nHair(L)){c.strokeStyle='rgba(255,255,255,.2)';c.lineWidth=0.8;c.beginPath();c.arc(hx-dir*1,hy-6.2,3.4,Math.PI*1.15,Math.PI*1.6);c.stroke()}
   if(A==='cap'){const cc=sh==='#f4f4f4'?'#3d8bfd':sh;c.fillStyle=cc;c.beginPath();c.arc(hx,hy-3,7,Math.PI,0);c.fill();ell(c,hx+dir*6.5,hy-3.2,4.8,1.5,shade(cc,-0.2))}
   else if(A==='straw'){ell(c,hx,hy-4.5,12,3.6,'#e8c372');ell(c,hx,hy-7,6.5,4,'#efd28c');c.fillStyle='#e8424f';c.fillRect(hx-6.5,hy-6.5,13,1.6)}
   else if(A==='beanie'){c.fillStyle='#3d8bfd';c.beginPath();c.arc(hx,hy-2.5,7.3,Math.PI,0);c.fill();c.fillStyle='#2c6fd1';c.fillRect(hx-7.3,hy-3.5,14.6,3);ell(c,hx,hy-10.5,2.2,2.2,'#fff')}
@@ -4808,6 +4808,13 @@ needList=function(){const a=[];if(!supOn())return a;const U=useSt(),SO=U.sold||{
 isStil2=function(L){return !!(L&&L.mu&&L.mu.face==='stil2')};
 {const _el=ensureLook2;ensureLook2=function(){_el();const L=save.look;if(!L)return;if(!L.v54){L.v54=1;L.mu=L.mu||{};if(L.mu.face==='stil2'||L.mu.face==='bild')delete L.mu.face;L.pic=null;if(!L.part)L.part='curtain'}}}
 MUP.forEach(x=>{if(x[0]==='face'){x[2]=[['klassisch','Klassisch (Standard)',0],['neu','Mandelaugen',0],['stil2','Gezeichnet',0],['bild','Bild-Porträt',0]]}});
+
+/* ================= v55: Schöne Frisuren auch fürs klassische Gesicht ================= */
+const nHair=L=>{const P=HAIRP[L&&L.hs];return !!P&&(P.t==='long'||P.t==='up')};
+const HSC=0.94,hScale=(c,hx,hy)=>{c.save();c.translate(hx,hy);c.scale(HSC,HSC);c.translate(-hx,-hy)};
+{const _hb=hairBack;hairBack=function(c,L,hx,hy,dir){if(!isStil2(L)&&nHair(L)){hScale(c,hx,hy+0.6);hairBack3(c,L,hx,hy+0.6,dir);c.restore();return}return _hb(c,L,hx,hy,dir)}}
+{const _hd=hairDrape;hairDrape=function(c,L,hx,hy,dir){if(nHair(L))return;return _hd(c,L,hx,hy,dir)}}
+{const _hf=HF2;HF2=function(c,hs,hx,hy,dir,hc,hg,L){if(L&&nHair(L)){hScale(c,hx,hy+0.6);hairFront3(c,L,hx,hy+0.6,dir);c.restore();return true}return _hf(c,hs,hx,hy,dir,hc,hg,L)}}
 
 /* ================= Start ================= */
 function start(d){
