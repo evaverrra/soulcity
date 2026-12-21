@@ -98,7 +98,7 @@ button{font:inherit;cursor:pointer;border:0}
 <div class="ov on" id="menu">
   <h1>Gartenparadies</h1>
   <p>Gärten, Einkaufszentrum, Tierheim & Büro – ernten, verkaufen, Team führen</p>
-  <div id="play"><input id="pName" maxlength="16" placeholder="Dein Name" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:17px;font-weight:600;font-family:inherit;padding:12px 14px;border-radius:14px;border:2px solid #cfe3c2;margin-bottom:10px;text-align:center"><input id="pYear" type="number" inputmode="numeric" min="1900" max="2030" placeholder="Geburtsjahr (z. B. 1995)" autocomplete="off"><button class="btn" id="bPlay">Spielen</button><p id="verTag" style="text-align:center;color:#fff;opacity:.7;font-size:12px;margin:8px 0 0">Version 53 · Avatar & Tagesbestellung</p></div>
+  <div id="play"><input id="pName" maxlength="16" placeholder="Dein Name" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:17px;font-weight:600;font-family:inherit;padding:12px 14px;border-radius:14px;border:2px solid #cfe3c2;margin-bottom:10px;text-align:center"><input id="pYear" type="number" inputmode="numeric" min="1900" max="2030" placeholder="Geburtsjahr (z. B. 1995)" autocomplete="off"><button class="btn" id="bPlay">Spielen</button><p id="verTag" style="text-align:center;color:#fff;opacity:.7;font-size:12px;margin:8px 0 0">Version 54 · Klassisches Gesicht</p></div>
   <h3>Deine Figur</h3>
   <div id="avRow"><div id="avs"><button class="av" data-a="m"><canvas width="144" height="144"></canvas><span>Mann</span></button><button class="av" data-a="f"><canvas width="144" height="144"></canvas><span>Frau</span></button></div></div>
   <h3>Gebiete – tippen zum Hinreisen</h3>
@@ -4803,6 +4803,11 @@ anNote=function(){const U=useSt();return U.d?'<p class="fpnote">📊 Bestellmeng
 needList=function(){const a=[];if(!supOn())return a;const U=useSt(),SO=U.sold||{};dayCat().forEach(x=>{const h=have(x.id),was=SO[x.id]!=null||h<1;if(x.q<=0||h>=x.q)return;const n=x.q-h;if(!was&&h>=x.q*0.85)return;a.push({id:x.id,n:x.n,ic:x.ic,have:h,pack:n,so:was,c:Math.max(1,Math.ceil(unitOf(x.id)*n))})});a.sort((p,q)=>(q.so?1:0)-(p.so?1:0));return a};
 {const _op=openPC;openPC=function(tab){_op(tab);if(tab!=='order')return;const nb=document.querySelector('#oList .needbox');if(!nb)return;const L=needList();nb.querySelectorAll('.dr').forEach((r,i)=>{const x=L[i];if(!x)return;r.querySelector('b').textContent=x.so?'🔴 leer · +'+x.pack:x.have+' übrig · +'+x.pack});const t=nb.querySelector('b');if(t)t.textContent='Für morgen bestellen ('+L.length+'):'}}
 {const _tt=toast;toast=function(m,d){if(typeof m==='string'&&m.indexOf('22:00 Analyse')>=0){const n=needList().filter(x=>x.so).length;m=n?'📦 '+n+' Artikel waren leer – im PC für morgen nachbestellen':'📊 Tagesbedarf berechnet';d=2600}return _tt(m,d)}}
+
+/* ================= v54: Klassisches Gesicht wieder Standard ================= */
+isStil2=function(L){return !!(L&&L.mu&&L.mu.face==='stil2')};
+{const _el=ensureLook2;ensureLook2=function(){_el();const L=save.look;if(!L)return;if(!L.v54){L.v54=1;L.mu=L.mu||{};if(L.mu.face==='stil2'||L.mu.face==='bild')delete L.mu.face;L.pic=null;if(!L.part)L.part='curtain'}}}
+MUP.forEach(x=>{if(x[0]==='face'){x[2]=[['klassisch','Klassisch (Standard)',0],['neu','Mandelaugen',0],['stil2','Gezeichnet',0],['bild','Bild-Porträt',0]]}});
 
 /* ================= Start ================= */
 function start(d){
